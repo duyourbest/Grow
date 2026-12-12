@@ -106,8 +106,7 @@ const tap=()=>{
 const n=now0(),o=S.pets.owned[S.pets.comp],td=today();F.taps++;
 let gain='';
 if(o){if(o.pd!==td){o.pd=td;o.pc=0}if(o.pc<3){o.pc++;o.exp=Math.min(999,o.exp+1);save();gain=' +1'}}
-if(F.taps%5===0){F.mode='spin';F.t0=n;F.until=n+.9;say('✨ 신나!'+gain,1.8)}
-else{F.mode='hop';F.t0=n;F.until=n+.6;say((SND[kind]||'')+' '+['❤️','💕','✨','😊','🎵'][Math.floor(Math.random()*5)]+gain,1.8)}};
+F.mode='hop';F.t0=n;F.until=n+.52;say((SND[kind]||'')+' '+['❤️','💕','✨','😊','🎵'][Math.floor(Math.random()*5)]+gain,1.8)};
 /* 누르기 / 끌어서 옮기기 */
 let D=null;
 if(fp){
@@ -156,7 +155,7 @@ if(m==='visit'){F.mode='idle';F.until=now+2.5;say('❤️',2.5);F.hh=now+.5}else
 else{F.dir=dx>0?1:-1;F.x+=F.dir*F.sp*dt}
 y=F.sp>80?-Math.abs(Math.sin(now*15))*7:-Math.abs(Math.sin(now*8))*2}
 else if(m==='hop'){const p=Math.min(1,(now-F.t0)/.6);y=-Math.sin(p*Math.PI)*36}
-else if(m==='spin'){const p=Math.min(1,(now-F.t0)/.9);y=-Math.sin(p*Math.PI)*28;rot=p*360}
+else if(m==='spin'){const p=Math.min(1,(now-F.t0)/.9);y=-Math.abs(Math.sin(p*Math.PI*3))*24;rot=0}
 else if(m==='drag'){y=F.gy;rot=-6}
 else if(m==='fall'){F.vy+=1600*dt;F.gy+=F.vy*dt;
 if(F.gy>=0){F.gy=0;if(F.bn<1&&F.vy>260){F.vy=-F.vy*.35;F.bn++}else{F.mode='idle';F.until=now+1.2;say('😆',1.5)}}

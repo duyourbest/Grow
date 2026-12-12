@@ -115,23 +115,26 @@ return `<div class="cw"><div class="mc${d?' dead':''}" ${d?'':`data-act="fight" 
 function vQuests(){
 const opt=STATS.map(s=>`<option value="${s.k}">${s.e} ${s.n}</option>`).join('');
 const form=addOpen?`<div class="card"><div class="form" style="margin-top:0"><input id="qt" type="text" maxlength="30" placeholder="퀘스트 이름 직접 입력" aria-label="퀘스트 이름"><select id="qs" aria-label="능력치">${opt}</select><select id="qc" aria-label="주기"><option value="d">일일</option><option value="w">주간</option><option value="m">월간</option></select><select id="qd" aria-label="난이도"><option value="1">★ 쉬움</option><option value="2" selected>★★ 보통</option><option value="3">★★★ 어려움</option></select><label><input id="qr" type="checkbox" checked> 반복</label><button class="b" data-act="add">추가</button></div></div>`:'';
-return head()+`<div class="bar2"><button class="b" data-act="addtog">${addOpen?'닫기':'＋ 퀘스트'}</button><button class="b g" data-act="edtog">${editMode?'편집 끝':'⚙ 편집'}</button></div>${form}`+
-(S.quests.length?'':'<p class="empty">＋ 를 눌러 첫 몬스터를 불러내세요</p>')+
-['d','w','m'].map(c=>{const l=S.quests.filter(q=>q.cycle===c);return l.length?`<h2 class="sec">${CYC[c]}</h2><div class="grid">${l.map(mcard).join('')}</div>`:''}).join('')}
+const pending=S.quests.filter(q=>!isDone(q));
+const sorted=[...pending,...S.quests.filter(isDone)];
+return head()+`<div class="bar2"><button class="b" data-act="addtog">${addOpen?'닫기':'＋ 퀘스트'}</button><button class="b g" data-act="edtog">${editMode?'편집 끝':'⚙ 편집'}</button></div>${form}
+<section class="battle-scene"><div class="battle-side"><div class="battle-label">HERO</div>${spr('hero_1','battle-hero')}<div class="battle-caption">${esc(S.name)}</div></div><div class="battle-vs">⚔</div><div class="battle-side enemy-side"><div class="battle-label">MONSTER</div>${spr(pending[0]?'mon_'+pending[0].cycle:'mon_d','battle-mon')}<div class="battle-caption">${pending.length?esc(pending[0].title):'모든 몬스터 처치 완료!'}</div></div></section>
+<div class="quest-scroll" aria-label="퀘스트 목록">${sorted.length?sorted.map(q=>{const d=isDone(q),xp=BASE[q.cycle]*q.diff;return `<div class="quest-row${d?' cleared':''}"><div class="quest-thumb">${spr('mon_'+q.cycle,'row-mon')}</div><div class="quest-info"><b>${esc(q.title)}</b><small>${CYC[q.cycle]} · ${sm(q.stat).n} · +${xp} EXP ${q.repeat?'· 반복':''}</small></div>${d?'<span class="tag">처치 완료</span>':`<button class="b sm" data-act="fight" data-id="${q.id}">⚔ 처치</button>`}${editMode?`<button class="x" data-act="rep" data-id="${q.id}">${q.repeat?'🔁':'➡️'}</button><button class="x" data-act="del" data-id="${q.id}">✕</button>`:''}</div>`}).join(''):'<p class="empty">＋ 를 눌러 첫 몬스터를 불러내세요</p>'}</div>`}
 
 function vJournal(){
 const{y,m}=cal,first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),td=today();
 let c='';for(let i=0;i<first;i++)c+='<i></i>';
-for(let d=1;d<=n;d++){const ds=y+'-'+pad(m+1)+'-'+pad(d);c+=`<button class="day${ds===td?' now':''}${ds===sel?' sel':''}${stamped(ds)?' stamped':''}" data-act="pick" data-date="${ds}" aria-label="${ds}"><b>${d}</b><span class="st">${A.stamp?`<img class="px" src="assets/stamp.png" alt="">`:'완'}</span></button>`}
-const j=S.journal[sel]||{},lk=linked(sel),tl=S.todos[sel]||[];
+for(let d=1;d<=n;d++){const ds=y+'-'+pad(m+1)+'-'+pad(d);c+=`<button class="day${ds===td?' now':''}${ds===sel?' sel':''}${stamped(ds)?' stamped':''}${(S.events||[]).some(ev=>ev.start<=ds&&ev.end>=ds)?' has-event':''}" data-act="pick" data-date="${ds}" aria-label="${ds}"><b>${d}</b><span class="st">${A.stamp?`<img class="px" src="assets/stamp.png" alt="">`:'완'}</span></button>`}
+const j=S.journal[sel]||{},lk=linked(sel),tl=S.todos[sel]||[],evs=(S.events||[]).filter(ev=>ev.start<=sel&&ev.end>=sel);
 const F=[['a','수행한 업무','오늘 한 일을 적어요'],['b','특이사항 및 해결한 방식','문제가 있었다면 어떻게 풀었는지'],['c','배운 점 및 느낀 점','배운 것, 느낀 것']];
 const mo=new Date();mo.setDate(1);
 return head()+`<div class="card"><div class="cal-h"><button class="x" data-act="prev" aria-label="이전 달">◀</button><h2>${y}년 ${m+1}월</h2><button class="x" data-act="next" aria-label="다음 달">▶</button></div><div class="cal">${[...WD].map(w=>`<span class="wd">${w}</span>`).join('')}${c}</div></div>
 <div class="card"><h2>${sel} (${WD[new Date(sel+'T00:00').getDay()]})</h2>
 <h3>할 일</h3>
 ${lk.map(q=>{const d=doneOn(sel,q.id);return `<div class="td"><span>${d?'☑':'☐'}</span><span class="t${d?' dn':''}">${esc(q.title)}</span><span class="tag">미션</span>${sel===td&&!d&&!isDone(q)?`<button class="b sm" data-act="fight" data-id="${q.id}" aria-label="처치">⚔</button>`:''}</div>`}).join('')}
-${tl.map((x,i)=>`<div class="td"><button class="x" data-act="ttog" data-i="${i}" aria-label="완료 전환">${x.done?'☑':'☐'}</button><span class="t${x.done?' dn':''}">${esc(x.t)}</span><button class="x" data-act="tdel" data-i="${i}" aria-label="삭제">✕</button></div>`).join('')}
-<div class="form"><input id="ti" type="text" maxlength="60" placeholder="할 일 입력" aria-label="할 일"><button class="b" data-act="tadd">추가</button></div>
+${tl.map((x,i)=>`<div class="td"><button class="x" data-act="ttog" data-i="${i}" aria-label="완료 전환">${x.done?'☑':'☐'}</button><span class="t${x.done?' dn':''}">${esc(x.t)}${x.from?` <small class=\"tag\">이월 · ${esc(x.from)}</small>`:''}</span><button class="b sm g" data-act="carry" data-i="${i}">다음 날 이월</button><button class="x" data-act="tdel" data-i="${i}">✕</button></div>`).join('')}
+<div class="form"><input id="ti" type="text" maxlength="60" placeholder="할 일 입력 (선택한 날짜에 등록)" aria-label="할 일"><button class="b" data-act="tadd">추가</button></div>
+<h3>일정</h3>${evs.map(ev=>`<div class="event-row">📅 <b>${esc(ev.t)}</b><span class="tag">${ev.start} ~ ${ev.end}</span><button class="x" data-act="edel" data-id="${ev.id}">✕</button></div>`).join('')}<div class="form"><input id="event-title" type="text" maxlength="60" placeholder="미팅, 출장 등 일정"><label>시작 <input id="event-start" type="date" value="${sel}"></label><label>종료 <input id="event-end" type="date" value="${sel}"></label><button class="b" data-act="eadd">일정 추가</button></div>
 <h3>업무일지</h3>${F.map(f=>`<label class="f">${f[1]}<textarea data-f="${f[0]}" placeholder="${f[2]}">${esc(j[f[0]]||'')}</textarea></label>`).join('')}
 <p class="mute">내용을 쓰면 자동 저장되고, 달력에 완수 도장이 찍혀요.</p></div>
 <div class="card"><h2>txt 내보내기</h2><div class="form"><input id="ef" type="date" value="${dstr(mo)}" aria-label="시작일"> ~ <input id="et" type="date" value="${td}" aria-label="종료일"><button class="b" data-act="export">내보내기</button></div><textarea id="eo" hidden readonly style="margin-top:8px;min-height:120px" aria-label="내보내기 결과"></textarea></div>`}
@@ -189,6 +192,9 @@ else if(act==='radd'){const t=$('#rt').value.trim();if(!t){toast('보상 이름�
 else if(act==='pick'){sel=el.dataset.date;render()}
 else if(act==='prev'||act==='next'){cal.m+=act==='next'?1:-1;if(cal.m<0){cal.m=11;cal.y--}if(cal.m>11){cal.m=0;cal.y++}render()}
 else if(act==='tadd')addTodo();
+else if(act==='carry'){const x=(S.todos[sel]||[])[i];if(x&&!x.done){const d=new Date(sel+'T00:00:00');d.setDate(d.getDate()+1);const ns=dstr(d);(S.todos[ns]=S.todos[ns]||[]).push({t:x.t,done:false,from:sel});save();toast('다음 날로 이월했어요');render()}}
+else if(act==='eadd'){const t=$('#event-title').value.trim(),a=$('#event-start').value,b=$('#event-end').value;if(!t||!a||!b||a>b){toast('일정 이름과 기간을 확인해 주세요');return}S.events=S.events||[];S.events.push({id:'e'+(uid++),t,start:a,end:b});save();render()}
+else if(act==='edel'){S.events=(S.events||[]).filter(x=>x.id!==id);save();render()}
 else if(act==='ttog'){S.todos[sel][i].done=!S.todos[sel][i].done;save();render()}
 else if(act==='tdel'){S.todos[sel].splice(i,1);save();render()}
 else if(act==='export')doExport();
