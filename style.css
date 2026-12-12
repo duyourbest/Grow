@@ -251,3 +251,19 @@ body:has(.rpg-arena) main{max-width:980px;padding-top:10px}
 @media (max-width: 600px) {
   .arena-enemy { transform: translateX(calc(var(--approach, 0) * -105px)); }
 }
+
+/* 길드: 업적과 보급품 */
+.guild-card{border:1px solid var(--line)}
+.guild-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.guild-head h2{margin:0 0 5px}
+.guild-gold{font-size:1.1rem;white-space:nowrap;color:#b87912;background:#fff2cf;padding:8px 12px;border-radius:12px}
+.guild-progress{display:flex;align-items:center;gap:12px;margin:16px 0 10px;font-size:.85rem}
+.guild-progress .bar{flex:1}
+.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.achievement{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:12px;opacity:.62;min-width:0}
+.achievement.unlocked{opacity:1;background:#fff8e7;border-color:#e9c66d}
+.achievement>span{font-size:1.35rem}.achievement div{min-width:0;display:grid;gap:3px}.achievement b{font-size:.88rem}.achievement small{font-size:.72rem;color:var(--muted)}
+.achievement em{font-size:.72rem;font-style:normal;white-space:nowrap;margin-left:auto;color:#a66b0b}
+.guild-shop{display:grid;gap:8px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.guild-shop>small{color:var(--muted)}.shop-items{display:flex;flex-wrap:wrap;gap:7px}
+@media(max-width:520px){.achievement-grid{grid-template-columns:1fr}.achievement{padding:9px}}

@@ -59,6 +59,8 @@ let S=load()||{init:false,name:'용사',xp:{},start:{},quests:[],rewards:[],clai
 if((S.ver||0)<3){if(S.init)STATS.forEach(s=>{const x=S.xp[s.k]||0,L=1+Math.floor(Math.sqrt(x/10)),lo=(L-1)*(L-1)*10,hi=L*L*10;S.xp[s.k]=Math.round(xpFor(L)+(x-lo)/(hi-lo)*(xpFor(L+1)-xpFor(L)))});S.ver=3}
 let tab='home',armReset=false,uid=Date.now(),editMode=false,addOpen=false,sel=today(),cal={y:new Date().getFullYear(),m:new Date().getMonth()};
 ensurePets();
+S.gold = Number.isFinite(S.gold) ? S.gold : 0;
+S.achievements = S.achievements || {};
 const hist=[];
 function snap(l){hist.push({l,s:JSON.stringify(S)});if(hist.length>15)hist.shift()}
 function undo(){const h=hist.pop();if(!h)return;S=JSON.parse(h.s);save();render();toast('되돌렸어요 · '+h.l)}
@@ -73,6 +75,22 @@ const linked=d=>S.quests.filter(q=>q.cycle==='d'&&q.created<=d&&(q.repeat||q.cre
 const stamped=d=>{const j=S.journal[d];return !!j&&[j.a,j.b,j.c].some(v=>v&&v.trim())};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2800)}
 
+/* ===== 길드 업적과 보급품 ===== */
+const ACHIEVEMENTS=[
+{id:'first',name:'첫 출정',desc:'첫 번째 몬스터 처치',goal:1,reward:10,check:()=>S.log.length>=1},
+{id:'ten',name:'숙련 모험가',desc:'몬스터 10마리 처치',goal:10,reward:25,check:()=>S.log.length>=10},
+{id:'thirty',name:'숲의 수호자',desc:'몬스터 30마리 처치',goal:30,reward:50,check:()=>S.log.length>=30},
+{id:'streak',name:'꾸준함의 증표',desc:'7일 연속으로 기록',goal:7,reward:30,check:()=>curStreak()>=7},
+{id:'balanced',name:'균형 잡힌 성장',desc:'6개 능력치 모두 Lv 5 달성',goal:6,reward:60,check:()=>STATS.every(x=>lv(S.xp[x.k]||0)>=5)}
+];
+function checkAchievements(){
+  ACHIEVEMENTS.forEach(a=>{if(!S.achievements[a.id]&&a.check()){S.achievements[a.id]=1;S.gold+=a.reward;toast('🏅 업적 달성: '+a.name+' · 🪙 +'+a.reward)}});
+}
+function guildHtml(){
+ const earned=ACHIEVEMENTS.filter(a=>S.achievements[a.id]).length;
+ return `<section class="card guild-card"><div class="guild-head"><div><h2>🏰 모험가 길드</h2><small class="mute">업적을 달성하고 보급품을 챙기세요.</small></div><strong class="guild-gold">🪙 ${S.gold}</strong></div><div class="guild-progress"><span>업적 ${earned}/${ACHIEVEMENTS.length}</span><div class="bar"><i style="width:${earned/ACHIEVEMENTS.length*100}%"></i></div></div><div class="achievement-grid">${ACHIEVEMENTS.map(a=>`<div class="achievement ${S.achievements[a.id]?'unlocked':''}"><span>${S.achievements[a.id]?'🏅':'🔒'}</span><div><b>${a.name}</b><small>${a.desc}</small></div><em>+${a.reward}🪙</em></div>`).join('')}</div><div class="guild-shop"><b>🧪 길드 보급품</b><small>15 코인으로 원하는 능력치 EXP +10</small><div class="shop-items">${STATS.map(x=>`<button class="b sm g" data-act="buy" data-stat="${x.k}" ${S.gold<15?'disabled':''}>${x.e} ${x.n} 훈련약</button>`).join('')}</div></div></section>`;
+}
+
 /* ===== 퀘스트 완료 ===== */
 function complete(id){
 const q=S.quests.find(x=>x.id===id);if(!q||isDone(q))return;
@@ -80,6 +98,7 @@ snap('처치 · '+q.title.slice(0,10));
 const st=sm(q.stat),xp=BASE[q.cycle]*q.diff,b=lv(S.xp[q.stat]||0),td=today();
 S.xp[q.stat]=(S.xp[q.stat]||0)+xp;q.doneKey=keyOf(q.cycle);
 S.log.push({d:td,t:q.title,s:q.stat,x:xp,qid:id});
+S.gold += 2 + q.diff * 2 + (q.cycle==='w'?3:q.cycle==='m'?8:0);
 const y=new Date();y.setDate(y.getDate()-1);
 let sUp=false;if(S.streak.last!==td){S.streak.n=S.streak.last===dstr(y)?S.streak.n+1:1;S.streak.last=td;sUp=true}
 let m='처치! '+st.n+' +'+xp;
@@ -87,7 +106,7 @@ const dq=S.quests.filter(x=>x.cycle==='d'&&(x.repeat||!x.doneKey||x.doneKey===td
 if(dq.length>=3&&dq.every(isDone)&&!S.perfect[td]){S.perfect[td]=1;S.xp[q.stat]+=8;m+=' · 퍼펙트 데이 +8'}
 const a=lv(S.xp[q.stat]);if(a>b)m+=' · '+st.n+' Lv '+a+'!';
 const hn=!!S.pets.note;const eg=petOnComplete({m:q.cycle==='m',s:sUp&&S.streak.n%EGG_STREAK===0});if(eg.length)m+=' · 🥚 알 획득('+eg.join(', ')+')';if(!hn&&S.pets.note)m+=' · 🥚 부화!';
-save();toast(m);render()}
+checkAchievements();save();toast(m+' · 🪙 코인 획득');render()}
 
 /* ===== 화면 ===== */
 function head(){return `<div class="top"><div><h1>${esc(S.name)}</h1><small>총 Lv ${tot()} · ${TIERS[tierIdx()][1]}</small></div><div class="streak">🔥 ${curStreak()}일</div></div>`}
@@ -107,6 +126,7 @@ ${STATS.map(s=>`<label>${ico(s.k)} <b>${s.n}</b> <output id="o_${s.k}">5</output
 
 function vHome(){return head()+`<div class="card stage"><div class="fcol"><div class="tier">${TIERS[tierIdx()][1]}</div>${fieldHtml()}</div>${radar()}</div>
 <div class="card">${STATS.map(s=>{const l=lv(S.xp[s.k]||0);return `<div class="srow"><span class="l">${ico(s.k)}${s.n}</span><div class="bar" aria-label="${s.n} 경험치"><i style="width:${pct(s.k)}%;background:${s.c}"></i></div><span class="lv">Lv${l}</span></div>`}).join('')}</div>
+${guildHtml()}
 <div class="card"><h2>설정</h2><div class="form"><input id="nm2" type="text" value="${esc(S.name)}" maxlength="12" aria-label="이름"><button class="b g" data-act="rename">이름 저장</button><button class="b g" data-act="rediag">${armReset?'한 번 더 누르면 재진단':'능력치 재진단'}</button></div><p class="mute">재진단하면 경험치만 초기화돼요. 데이터는 이 기기의 브라우저에 저장됩니다.</p><p class="tag">앱 버전 v7 · 홈 카드 안 펫 상호작용</p></div>`}
 
 function mcard(q){
@@ -154,6 +174,8 @@ function render(){
 stopField();
 undoBtn();
 const app=$('#app'),nav=$('#nav');
+if(!app||!nav)throw new Error('필수 화면 요소(#app 또는 #nav)를 찾을 수 없습니다.');
+app.dataset.ready='1';
 if(!S.init){nav.hidden=true;app.innerHTML=vDiag();return}
 nav.hidden=false;
 nav.innerHTML=[['home','🧙 캐릭터'],['quests','⚔️ 퀘스트'],['journal','📖 일지'],['pets','🐾 펫'],['rewards','🎁 보상']].map(t=>`<button data-tab="${t[0]}" ${tab===t[0]?'aria-current="true"':''}>${t[1]}</button>`).join('');
@@ -190,6 +212,7 @@ else if(act==='del'){S.quests=S.quests.filter(x=>x.id!==id);save();render()}
 else if(act==='addtog'){addOpen=!addOpen;render()}
 else if(act==='edtog'){editMode=!editMode;render()}
 else if(act==='add'){const t=$('#qt').value.trim();if(!t){toast('이름을 입력해 주세요');return}snap('퀘스트 추가');S.quests.push({id:'q'+(uid++),title:t,stat:$('#qs').value,cycle:$('#qc').value,diff:+$('#qd').value,repeat:$('#qr').checked,doneKey:'',created:today(),createdAt:new Date().toISOString(),deadline:$('#qdeadline').value||'',penaltyApplied:false});addOpen=false;save();render()}
+else if(act==='buy'){const stat=el.dataset.stat;if(S.gold<15){toast('코인이 부족해요');return}snap('훈련약 구매');S.gold-=15;S.xp[stat]=(S.xp[stat]||0)+10;save();toast(sm(stat).n+' EXP +10!');render()}
 else if(act==='claim'){S.claimed[id]=1;save();toast('🎁 보상을 열었어요! 현실에서 누리세요');render()}
 else if(act==='rdel'){S.rewards=S.rewards.filter(x=>x.id!==id);save();render()}
 else if(act==='radd'){const t=$('#rt').value.trim();if(!t){toast('보상 이름을 입력해 주세요');return}snap('보상 추가');S.rewards.push({id:'r'+(uid++),text:t,stat:$('#rs').value,gain:Math.max(1,+$('#rg').value||1)});save();render()}
@@ -213,59 +236,26 @@ document.addEventListener('keydown',e=>{
 if(e.key==='Enter'&&e.target.id==='ti'){e.preventDefault();addTodo()}
 else if(e.key==='Enter'&&e.target.id==='qt'){e.preventDefault();document.querySelector('[data-act="add"]').click()}
 else if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttribute('role')==='button'){e.preventDefault();e.target.click()}});
-/* ===== 퀘스트 데드라인 및 몬스터 접근 ===== */
-function checkQuestDeadlines() {
-    const now = Date.now();
-    let changed = false;
-
-    if (S.init && tab === 'quests') {
-        S.quests.filter(q => q.deadline && !isDone(q)).forEach(q => {
-            const due = new Date(q.deadline).getTime();
-            if (!Number.isFinite(due)) return;
-
-            const enemy = document.querySelector(
-                '.arena-enemy[data-enemy-id="' + q.id + '"]'
-            );
-            if (!enemy) return;
-
-            const start = due - 180000;
-            let progress = Math.max(0, Math.min(1, (now - start) / 180000));
-            progress = progress * progress * (3 - 2 * progress);
-
-            enemy.style.setProperty('--approach', progress);
-            enemy.classList.toggle('enemy-danger', progress > 0.7);
-        });
-    }
-
-    S.quests.forEach(q => {
-        if (!q.deadline || isDone(q) || q.penaltyApplied) return;
-
-        const due = new Date(q.deadline).getTime();
-        if (!Number.isFinite(due) || now < due) return;
-
-        snap('데드라인 패널티');
-
-        const before = S.xp[q.stat] || 0;
-        const penalty = 5;
-        S.xp[q.stat] = Math.max(0, before - penalty);
-        q.penaltyApplied = true;
-        q.attackedAt = new Date().toISOString();
-        changed = true;
-
-        toast('몬스터의 공격! ' + sm(q.stat).n +
-            ' EXP -' + Math.min(penalty, before));
-    });
-
-    if (changed) {
-        save();
-        render();
-    }
+function checkQuestDeadlines(){
+ const now=Date.now();let changed=false;
+ if(S.init&&tab==='quests'){
+  S.quests.filter(q=>q.deadline&&!isDone(q)).forEach(q=>{
+   const due=new Date(q.deadline).getTime();if(!Number.isFinite(due))return;
+   const enemy=document.querySelector('.arena-enemy[data-enemy-id="'+q.id+'"]');if(!enemy)return;
+   const start=due-180000;let progress=Math.max(0,Math.min(1,(now-start)/180000));
+   progress=progress*progress*(3-2*progress);enemy.style.setProperty('--approach',progress);
+   enemy.classList.toggle('enemy-danger',progress>.7);
+  });
+ }
+ S.quests.forEach(q=>{
+  if(!q.deadline||isDone(q)||q.penaltyApplied)return;
+  const due=new Date(q.deadline).getTime();if(!Number.isFinite(due)||now<due)return;
+  snap('데드라인 패널티');const before=S.xp[q.stat]||0,penalty=5;
+  S.xp[q.stat]=Math.max(0,before-penalty);q.penaltyApplied=true;q.attackedAt=new Date().toISOString();changed=true;
+  toast('몬스터의 공격! '+sm(q.stat).n+' EXP -'+Math.min(penalty,before));
+ });
+ if(changed){save();render()}
 }
-
-setInterval(checkQuestDeadlines, 1000);
-
+setInterval(checkQuestDeadlines,1000);
 render();
-
-probe().then(() => {
-    if (Object.keys(A).length) render();
-});
+probe().then(()=>{if(Object.keys(A).length)render()});
