@@ -184,7 +184,7 @@ const UN={del:'퀘스트 삭제',rep:'반복 변경',claim:'보상 수령',rdel:
 if(UN[act]&&!(act==='rediag'&&!armReset))snap(UN[act]);
 if(petAct(act,id))return;
 if(act==='start'){S.name=$('#nm').value.trim()||'용사';document.querySelectorAll('[data-sc]').forEach(r=>{const s=+r.value;S.xp[r.dataset.sc]=xpFor(s);S.start[r.dataset.sc]=s});S.init=true;if(!S.pets.gift){S.pets.gift=1;S.pets.eggs++}save();tab='home';render();toast('모험 시작! 🥚 알을 받았어요')}
-else if(act==='fight'){const row=el.closest('.quest-row');if(row){row.classList.add('defeating');setTimeout(()=>complete(id),520)}else if(el.classList.contains('mc')){el.classList.add('hit');setTimeout(()=>complete(id),350)}else complete(id)}
+else if(act==='fight'){const enemy=document.querySelector(`.arena-enemy[data-enemy-id="${CSS.escape(id)}"]`);if(enemy){enemy.classList.remove('enemy-danger');enemy.classList.add('enemy-defeating');setTimeout(()=>complete(id),620)}else complete(id)}
 else if(act==='rep'){const q=S.quests.find(x=>x.id===id);q.repeat=!q.repeat;if(q.repeat&&q.doneKey!==keyOf(q.cycle))q.doneKey='';save();render()}
 else if(act==='del'){S.quests=S.quests.filter(x=>x.id!==id);save();render()}
 else if(act==='addtog'){addOpen=!addOpen;render()}

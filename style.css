@@ -172,3 +172,36 @@ body:has(.rpg-arena) main{max-width:980px;padding-top:10px}
 @keyframes quest-defeat{0%{transform:translateX(0) rotate(0);opacity:1}35%{transform:translateX(12px) rotate(5deg);filter:grayscale(1)}65%{opacity:.25}100%{transform:translateX(45px) rotate(12deg);opacity:0}}
 @media(max-width:600px){body:has(.rpg-arena) main{padding-left:9px;padding-right:9px}.arena-scene{height:218px;background-position:center 70%}.arena-hero-wrap{left:3%;height:164px;width:88px}.arena-hero{height:132px;width:84px}.arena-enemies{left:31%;right:1%;height:150px}.arena-enemy .arena-mon{height:82px}.arena-pet{left:-21px}.arena-pet img,.arena-pet .px{width:46px;height:46px}.quest-scroll{max-height:42vh}.quest-toolbar{align-items:flex-start}.quest-toolbar .bar2{flex-wrap:wrap;justify-content:flex-end}.deadline-field{width:100%;flex-wrap:wrap}.deadline-field input{flex:1;min-width:0}}
 @media(prefers-reduced-motion:reduce){.arena-hero,.arena-pet,.arena-enemy,.arena-particles{animation:none!important}}
+
+
+/* ===== RPG battle polish: defeat animation on field sprites only ===== */
+.arena-enemies{z-index:3;bottom:8px;height:208px;align-items:flex-end}
+.arena-enemy{width:min(23%,142px);min-width:64px}
+.arena-enemy .arena-mon{width:100%;height:142px;object-fit:contain;object-position:center bottom}
+.arena-ground{z-index:1}
+.arena-hero-wrap{z-index:3}
+.arena-pet{left:-49px;bottom:2px}
+.arena-pet img,.arena-pet .px{width:88px;height:88px;object-fit:contain;transform:scaleX(-1);transform-origin:center;filter:drop-shadow(0 4px 0 #203020) drop-shadow(0 0 4px rgba(255,239,153,.45))}
+.quest-info b{color:#fff4d8;text-shadow:0 1px 2px #080f1d}
+.quest-info small{color:#d5deec}
+.quest-info .deadline-text{color:#ffd17b}
+.quest-row.cleared .quest-info b{color:#d5dbea}
+.quest-row.defeating{animation:none;pointer-events:auto}
+.arena-enemy.enemy-defeating{animation:arena-monster-defeat .62s ease-in forwards;pointer-events:none}
+.arena-enemy.enemy-defeating .arena-hp,
+.arena-enemy.enemy-defeating small{opacity:0;transition:opacity .12s}
+@keyframes arena-monster-defeat{
+  0%{transform:translateY(0) rotate(0) scale(1);opacity:1;filter:brightness(1)}
+  18%{transform:translateY(-12px) rotate(-9deg) scale(1.04);opacity:1;filter:brightness(1.5)}
+  38%{transform:translateY(4px) rotate(12deg) scale(.98);opacity:.55;filter:grayscale(1)}
+  58%{transform:translateY(12px) rotate(-15deg) scale(.9);opacity:.22}
+  78%{transform:translateY(18px) rotate(18deg) scale(.82);opacity:.65}
+  100%{transform:translateY(24px) rotate(24deg) scale(.72);opacity:0}
+}
+@media(max-width:600px){
+  .arena-enemies{bottom:6px;height:174px}
+  .arena-enemy{width:min(24%,104px);min-width:54px}
+  .arena-enemy .arena-mon{height:116px}
+  .arena-pet{left:-38px;bottom:1px}
+  .arena-pet img,.arena-pet .px{width:68px;height:68px}
+}
