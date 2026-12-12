@@ -180,8 +180,8 @@ body:has(.rpg-arena) main{max-width:980px;padding-top:10px}
 .arena-enemy .arena-mon{width:100%;height:142px;object-fit:contain;object-position:center bottom}
 .arena-ground{z-index:1}
 .arena-hero-wrap{z-index:3}
-.arena-pet{left:-49px;bottom:2px}
-.arena-pet img,.arena-pet .px{width:88px;height:88px;object-fit:contain;transform:scaleX(-1);transform-origin:center;filter:drop-shadow(0 4px 0 #203020) drop-shadow(0 0 4px rgba(255,239,153,.45))}
+.arena-pet{left:-8px;bottom:2px}
+.arena-pet img,.arena-pet .px{width:88px;height:88px;object-fit:contain;transform:scaleX(1);transform-origin:center;filter:drop-shadow(0 4px 0 #203020) drop-shadow(0 0 4px rgba(255,239,153,.45))}
 .quest-info b{color:#fff4d8;text-shadow:0 1px 2px #080f1d}
 .quest-info small{color:#d5deec}
 .quest-info .deadline-text{color:#ffd17b}
@@ -202,6 +202,18 @@ body:has(.rpg-arena) main{max-width:980px;padding-top:10px}
   .arena-enemies{bottom:6px;height:174px}
   .arena-enemy{width:min(24%,104px);min-width:54px}
   .arena-enemy .arena-mon{height:116px}
-  .arena-pet{left:-38px;bottom:1px}
+  .arena-pet{left:-4px;bottom:1px}
   .arena-pet img,.arena-pet .px{width:68px;height:68px}
+}
+
+/* 몬스터 크기: 일간은 기본 크기 유지, 주간/월간은 단계적으로 확대 */
+.arena-enemy[data-cycle="w"]{width:min(27%,166px)}
+.arena-enemy[data-cycle="w"] .arena-mon{height:176px}
+.arena-enemy[data-cycle="m"]{width:min(31%,190px)}
+.arena-enemy[data-cycle="m"] .arena-mon{height:210px}
+@media(max-width:600px){
+  .arena-enemy[data-cycle="w"]{width:min(27%,116px)}
+  .arena-enemy[data-cycle="w"] .arena-mon{height:142px}
+  .arena-enemy[data-cycle="m"]{width:min(31%,132px)}
+  .arena-enemy[data-cycle="m"] .arena-mon{height:166px}
 }
