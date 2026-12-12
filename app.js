@@ -216,128 +216,92 @@ else if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttri
 function checkQuestDeadlines(){
 /* ===== 퀘스트 데드라인 및 몬스터 접근 ===== */
 
-function checkQuestDeadlines() {
-    if (!S.init || tab !== 'quests') return;
+/* ===== 퀘스트 데드라인 및 몬스터 접근 ===== */
 
+function checkQuestDeadlines() {
     const now = Date.now();
     let changed = false;
 
-    // =====================================
-    // 1. 데드라인 몬스터 접근 모션
-    // =====================================
+    // 1. 퀘스트 탭에서 몬스터 접근 모션
+    if (S.init && tab === 'quests') {
+        S.quests
+            .filter(q => q.deadline && !isDone(q))
+            .forEach(q => {
+                const due = new Date(q.deadline).getTime();
 
-    S.quests
-        .filter(q => q.deadline && !isDone(q))
-        .forEach(q => {
+                if (!Number.isFinite(due)) return;
 
-            const due = new Date(q.deadline).getTime();
+                const enemy = document.querySelector(
+                    '.arena-enemy[data-enemy-id="' + q.id + '"]'
+                );
 
-            if (!Number.isFinite(due)) return;
+                if (!enemy) return;
 
-            const enemy = document.querySelector(
-                '.arena-enemy[data-enemy-id="' + q.id + '"]'
-            );
+                // 데드라인 3분 전부터 접근
+                const start = due - 180000;
 
-            if (!enemy) return;
+                let progress = Math.max(
+                    0,
+                    Math.min(1, (now - start) / 180000)
+                );
 
-            // 데드라인 3분 전부터 접근 시작
-            const start = due - 180000;
+                // 부드러운 가속
+                progress = progress * progress * (3 - 2 * progress);
 
-            // 진행도 계산 (0~1)
-            let progress = Math.max(
-                0,
-                Math.min(1, (now - start) / 180000)
-            );
+                enemy.style.setProperty('--approach', progress);
 
-            // 자연스러운 가속 효과
-            progress = progress * progress * (3 - 2 * progress);
+                if (progress > 0.7) {
+                    enemy.classList.add('enemy-danger');
+                } else {
+                    enemy.classList.remove('enemy-danger');
+                }
+            });
+    }
 
-            // 몬스터 이동 거리 설정
-            enemy.style.setProperty('--approach', progress);
-
-            // 데드라인 임박 효과
-            if (progress > 0.7) {
-                enemy.classList.add('enemy-danger');
-            } else {
-                enemy.classList.remove('enemy-danger');
-            }
-
-            // 데드라인 도달
-            if (now >= due) {
-                enemy.classList.add('enemy-danger');
-                enemy.style.setProperty('--approach', 1);
-            }
-        });
-
-
-    // =====================================
-    // 2. 데드라인 초과 시 경험치 패널티
-    // =====================================
-
+    // 2. 데드라인 초과 시 EXP 패널티
     S.quests.forEach(q => {
-
         if (!q.deadline || isDone(q) || q.penaltyApplied) {
             return;
         }
 
         const due = new Date(q.deadline).getTime();
 
-        if (!Number.isFinite(due)) return;
-
-        if (now >= due) {
-
-            snap('데드라인 패널티');
-
-            const before = S.xp[q.stat] || 0;
-
-            // 경험치 감소량 (추후 변경 가능)
-            const penalty = 5;
-
-            S.xp[q.stat] = Math.max(
-                0,
-                before - penalty
-            );
-
-            // 패널티 중복 적용 방지
-            q.penaltyApplied = true;
-
-            q.attackedAt = new Date().toISOString();
-
-            changed = true;
-
-            toast(
-                '몬스터의 공격! ' +
-                sm(q.stat).n +
-                ' EXP -' +
-                Math.min(penalty, before)
-            );
+        if (!Number.isFinite(due) || now < due) {
+            return;
         }
+
+        snap('데드라인 패널티');
+
+        const before = S.xp[q.stat] || 0;
+        const penalty = 5;
+
+        S.xp[q.stat] = Math.max(0, before - penalty);
+
+        // 중복 패널티 방지
+        q.penaltyApplied = true;
+        q.attackedAt = new Date().toISOString();
+
+        changed = true;
+
+        toast(
+            '몬스터의 공격! ' +
+            sm(q.stat).n +
+            ' EXP -' +
+            Math.min(penalty, before)
+        );
     });
 
-
-    // =====================================
-    // 3. 데이터 저장 및 화면 갱신
-    // =====================================
-
+    // 3. 변경사항 저장
     if (changed) {
         save();
         render();
     }
 }
 
-
-// =====================================
-// 4. 몬스터 위치 실시간 업데이트
-// =====================================
-
-// 기존 중복 setInterval이 있다면 제거할 것
+// 4. 1초마다 데드라인 확인
 setInterval(checkQuestDeadlines, 1000);
 
-
-// =====================================
 // 5. 초기 화면 렌더링
-// =====================================
-
 render();
 
 probe().then(() => {
