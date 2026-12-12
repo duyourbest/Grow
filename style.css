@@ -223,10 +223,20 @@ body:has(.rpg-arena) main{max-width:980px;padding-top:10px}
 .arena-enemy[data-cycle="w"] .arena-mon{height:238px}
 .arena-enemy[data-cycle="m"]{width:min(44%,270px)}
 .arena-enemy[data-cycle="m"] .arena-mon{height:292px}
-.arena-pet img,.arena-pet .px{transform:scaleX(1)}
+
 @media(max-width:600px){
   .arena-enemy[data-cycle="w"]{width:min(36%,150px)}
   .arena-enemy[data-cycle="w"] .arena-mon{height:188px}
   .arena-enemy[data-cycle="m"]{width:min(44%,182px)}
   .arena-enemy[data-cycle="m"] .arena-mon{height:232px}
+}
+
+
+/* ===== Quest battle pet: authoritative sprite direction and sizing =====
+   spr() assigns both "px" and "arena-pet" classes to the image itself.
+   Therefore target the image as .arena-pet.px (not .arena-pet .px).
+*/
+.arena-pet.px {
+  transform: scaleX(-1) !important;
+  transform-origin: center bottom;
 }
