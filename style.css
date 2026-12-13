@@ -148,7 +148,7 @@ body:has(.rpg-arena) main{max-width:980px;padding-top:10px}
 .arena-hero-wrap{position:absolute;z-index:2;left:7%;bottom:27px;width:112px;height:188px;display:flex;align-items:center;justify-content:flex-end;flex-direction:column}
 .arena-name{position:absolute;top:0;left:50%;transform:translateX(-50%);white-space:nowrap;padding:2px 8px;border:1px solid #e3c27b;border-radius:4px;background:#17233be8;font-size:11px}
 .arena-hero{height:154px;width:100px;object-fit:contain;object-position:center bottom;transform:scaleX(-1);filter:drop-shadow(2px 3px 0 #18202a);animation:hero-battle .65s ease-in-out infinite alternate;transform-origin:50% 100%}
-.arena-pet{position:absolute;left:-35px;bottom:7px;z-index:3;animation:pet-battle .8s ease-in-out infinite alternate}.arena-pet img,.arena-pet .px{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 0 #203020)}
+.arena-pet-wrap{position:absolute;left:-8px;bottom:-5px;z-index:3}.arena-pet{display:block;width:88px;height:88px;object-fit:contain;animation:pet-battle .8s ease-in-out infinite alternate;filter:drop-shadow(0 4px 0 #203020) drop-shadow(0 0 4px rgba(255,239,153,.45))}
 .arena-shadow{position:absolute;bottom:0;width:92px;height:12px;border-radius:50%;background:#17251c88;filter:blur(2px)}
 .arena-enemies{position:absolute;left:37%;right:3%;bottom:27px;height:178px;display:flex;align-items:flex-end;justify-content:space-around;gap:4px}
 .arena-enemy{position:relative;display:flex;align-items:center;flex-direction:column;width:min(19%,112px);min-width:48px;transform:translateX(calc(var(--approach,0)*-85px));animation:monster-idle 1.1s ease-in-out infinite alternate;animation-delay:calc(var(--enemy-index)*-.17s)}
@@ -170,7 +170,7 @@ body:has(.rpg-arena) main{max-width:980px;padding-top:10px}
 @keyframes particle-glow{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-7px)}}
 @keyframes danger-flash{50%{opacity:.35}}
 @keyframes quest-defeat{0%{transform:translateX(0) rotate(0);opacity:1}35%{transform:translateX(12px) rotate(5deg);filter:grayscale(1)}65%{opacity:.25}100%{transform:translateX(45px) rotate(12deg);opacity:0}}
-@media(max-width:600px){body:has(.rpg-arena) main{padding-left:9px;padding-right:9px}.arena-scene{height:218px;background-position:center 70%}.arena-hero-wrap{left:3%;height:164px;width:88px}.arena-hero{height:132px;width:84px}.arena-enemies{left:31%;right:1%;height:150px}.arena-enemy .arena-mon{height:82px}.arena-pet{left:-21px}.arena-pet img,.arena-pet .px{width:46px;height:46px}.quest-scroll{max-height:42vh}.quest-toolbar{align-items:flex-start}.quest-toolbar .bar2{flex-wrap:wrap;justify-content:flex-end}.deadline-field{width:100%;flex-wrap:wrap}.deadline-field input{flex:1;min-width:0}}
+@media(max-width:600px){body:has(.rpg-arena) main{padding-left:9px;padding-right:9px}.arena-scene{height:218px;background-position:center 70%}.arena-hero-wrap{left:3%;height:164px;width:88px}.arena-hero{height:132px;width:84px}.arena-enemies{left:31%;right:1%;height:150px}.arena-enemy .arena-mon{height:82px}.arena-pet-wrap{left:-4px;bottom:-6px}.arena-pet{width:68px;height:68px}.quest-scroll{max-height:42vh}.quest-toolbar{align-items:flex-start}.quest-toolbar .bar2{flex-wrap:wrap;justify-content:flex-end}.deadline-field{width:100%;flex-wrap:wrap}.deadline-field input{flex:1;min-width:0}}
 @media(prefers-reduced-motion:reduce){.arena-hero,.arena-pet,.arena-enemy,.arena-particles{animation:none!important}}
 
 
@@ -180,8 +180,8 @@ body:has(.rpg-arena) main{max-width:980px;padding-top:10px}
 .arena-enemy .arena-mon{width:100%;height:142px;object-fit:contain;object-position:center bottom}
 .arena-ground{z-index:1}
 .arena-hero-wrap{z-index:3}
-.arena-pet{left:-8px;bottom:2px}
-.arena-pet img,.arena-pet .px{width:88px;height:88px;object-fit:contain;transform:scaleX(1);transform-origin:center;filter:drop-shadow(0 4px 0 #203020) drop-shadow(0 0 4px rgba(255,239,153,.45))}
+.arena-pet-wrap{left:-8px;bottom:-5px}
+.arena-pet{width:88px;height:88px;object-fit:contain;transform-origin:center bottom}
 .quest-info b{color:#fff4d8;text-shadow:0 1px 2px #080f1d}
 .quest-info small{color:#d5deec}
 .quest-info .deadline-text{color:#ffd17b}
@@ -202,8 +202,8 @@ body:has(.rpg-arena) main{max-width:980px;padding-top:10px}
   .arena-enemies{bottom:6px;height:174px}
   .arena-enemy{width:min(24%,104px);min-width:54px}
   .arena-enemy .arena-mon{height:116px}
-  .arena-pet{left:-4px;bottom:1px}
-  .arena-pet img,.arena-pet .px{width:68px;height:68px}
+  .arena-pet-wrap{left:-4px;bottom:-6px}
+  .arena-pet{width:68px;height:68px}
 }
 
 /* 몬스터 크기: 일간은 기본 크기 유지, 주간/월간은 단계적으로 확대 */
@@ -232,10 +232,7 @@ body:has(.rpg-arena) main{max-width:980px;padding-top:10px}
 }
 
 
-/* ===== Quest battle pet: authoritative sprite direction and sizing =====
-   spr() assigns both "px" and "arena-pet" classes to the image itself.
-   Therefore target the image as .arena-pet.px (not .arena-pet .px).
-*/
+/* 퀘스트 전투 펫 방향 */
 .arena-pet.px {
   transform: scaleX(-1) !important;
   transform-origin: center bottom;
@@ -250,4 +247,259 @@ body:has(.rpg-arena) main{max-width:980px;padding-top:10px}
 }
 @media (max-width: 600px) {
   .arena-enemy { transform: translateX(calc(var(--approach, 0) * -105px)); }
+}
+
+/* 길드: 업적과 보급품 */
+.guild-card{border:1px solid var(--line)}
+.guild-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.guild-head h2{margin:0 0 5px}
+.guild-gold{font-size:1.1rem;white-space:nowrap;color:#b87912;background:#fff2cf;padding:8px 12px;border-radius:12px}
+.guild-progress{display:flex;align-items:center;gap:12px;margin:16px 0 10px;font-size:.85rem}
+.guild-progress .bar{flex:1}
+.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.achievement{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:12px;opacity:.62;min-width:0}
+.achievement.unlocked{opacity:1;background:#fff8e7;border-color:#e9c66d}
+.achievement>span{font-size:1.35rem}.achievement div{min-width:0;display:grid;gap:3px}.achievement b{font-size:.88rem}.achievement small{font-size:.72rem;color:var(--muted)}
+.achievement em{font-size:.72rem;font-style:normal;white-space:nowrap;margin-left:auto;color:#a66b0b}
+.guild-shop{display:grid;gap:8px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.guild-shop>small{color:var(--muted)}.shop-items{display:flex;flex-wrap:wrap;gap:7px}
+@media(max-width:520px){.achievement-grid{grid-template-columns:1fr}.achievement{padding:9px}}
+
+/* =========================================================
+   GROW · ANCIENT PARCHMENT PIXEL THEME
+   Warm vellum, ink, forest green and worn brass.
+   ========================================================= */
+:root{
+  --bg:#d9c69b;
+  --panel:#f1e3bd;
+  --ink:#392b1d;
+  --mute:#806b4d;
+  --line:#b99b68;
+  --gold:#9a641e;
+  --acc:#496747;
+  --on:#f8edcf;
+  --red:#a94432;
+  color-scheme:light;
+}
+html{background:#cbb486}
+body{
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(ellipse at 12% 8%,rgba(255,248,220,.58),transparent 32%),
+    radial-gradient(ellipse at 88% 84%,rgba(112,75,35,.13),transparent 38%),
+    repeating-linear-gradient(0deg,rgba(91,63,31,.025) 0,rgba(91,63,31,.025) 1px,transparent 1px,transparent 4px),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0,rgba(255,255,255,.045) 1px,transparent 1px,transparent 5px);
+  color:var(--ink);
+}
+main{padding-top:18px}
+.top{align-items:center;padding:4px 2px 12px;border-bottom:2px dashed rgba(126,91,48,.38)}
+.top h1{font-size:22px;letter-spacing:1px;color:#4b3520;text-shadow:1px 1px 0 #fff0ce}
+.top small,.mute,.tag{color:var(--mute)}
+.streak{color:#98611e;text-shadow:1px 1px 0 #fff0c9}
+h2{color:#4a3622;letter-spacing:.35px}
+h3{color:#89622e}
+.card,.mc,.pc{
+  background-color:var(--panel);
+  background-image:linear-gradient(135deg,rgba(255,250,229,.46),transparent 48%,rgba(151,112,57,.045));
+  border:3px solid #a98a58;
+  box-shadow:0 4px 0 #8f7045, inset 0 0 0 2px rgba(255,249,224,.62);
+  border-radius:3px;
+  position:relative;
+}
+.card:before,.card:after{
+  content:"✦";position:absolute;color:rgba(133,94,43,.48);font-size:11px;line-height:1;pointer-events:none
+}
+.card:before{top:5px;left:7px}.card:after{right:7px;bottom:5px}
+.stage{border-color:#8d713f;box-shadow:0 4px 0 #735a32,inset 0 0 0 2px rgba(255,249,224,.55)}
+.b{
+  border:3px solid #344e36;background:#496747;color:#fff1cc;
+  box-shadow:0 3px 0 #263d29, inset 1px 1px 0 rgba(255,255,255,.18);
+  border-radius:2px;text-shadow:1px 1px 0 #263d29;
+}
+.b.g{background:#e8d6a9;color:#496044;border-color:#8a744b;box-shadow:0 3px 0 #806b47;text-shadow:none}
+.b:disabled{filter:grayscale(.7)}
+.x{color:#725333}
+input,select,textarea{
+  background:#fbf0d2;border:2px solid #ad9060;color:#3d2f20;border-radius:2px;
+  box-shadow:inset 1px 1px 3px rgba(91,62,28,.10)
+}
+input::placeholder,textarea::placeholder{color:#a38b66}
+nav{
+  background:#e8d7ad;border-top:4px solid #8e7146;
+  box-shadow:0 -4px 12px rgba(66,45,20,.16);
+  background-image:repeating-linear-gradient(90deg,rgba(112,78,37,.035) 0,rgba(112,78,37,.035) 1px,transparent 1px,transparent 5px)
+}
+nav button{color:#786143;border:2px solid transparent;border-radius:2px;font-weight:bold}
+nav button[aria-current=true]{background:#496747;color:#fff0c9;border:2px solid #2e472f;box-shadow:inset 0 0 0 1px #9eaf83,0 2px 0 #2d442d}
+.sec{color:#94621f;text-shadow:1px 1px 0 #fff0cc}
+.bar{background:#d0bd91;border-color:#ad9160;box-shadow:inset 0 0 0 2px #f5e8c5}
+.bar i{background:#607d50}
+.mc{border-color:#b39766;box-shadow:0 4px 0 #92764b,inset 0 0 0 1px #fff1ce}
+.mc.dead{border-color:#b9a27a}
+.pc.on{border-color:#4e7049;box-shadow:0 4px 0 #38543a,inset 0 0 0 1px #dce3b7}
+.pc.lg{border-color:#b48638}
+.day{background:#f6e8c5;border-color:#b79a69;color:#473522;border-radius:2px}
+.day.now{border-color:#a56d20;box-shadow:inset 0 0 0 1px #d6ae5e}
+.day.sel{background:#496747;border-color:#2e4c32;color:#fff0ce}
+.day.has-event:after{background:#a56d20}
+.q{border-color:#d2bd91}
+.q .tag,.tag{color:#80633b}
+.guild-card{border-color:#a98a58}
+.guild-gold{color:#81551b;background:#f4dfaa;border:2px solid #c3a15f;border-radius:2px}
+.achievement{border:2px solid #c1a778;border-radius:2px;background:rgba(255,246,218,.55)}
+.achievement.unlocked{background:#f5e6b9;border-color:#a9853e}
+.guild-shop{border-top:2px dashed #b99b68}
+#toast{background:#e8cf8d;color:#3d2c18;border:3px solid #77552d;box-shadow:0 3px 0 rgba(58,39,18,.25);border-radius:2px}
+#undo{background:#f1e3bd;color:#493722;border-color:#a77b36;box-shadow:0 3px 0 #76562e;border-radius:2px}
+.empty{color:#8a7654}
+
+/* The battlefield stays lush and dark; its frame now belongs to the parchment UI. */
+.rpg-arena{border:4px solid #a8874f;border-radius:3px;box-shadow:0 5px 0 #795d36, inset 0 0 0 2px #e7d09b}
+.arena-top,.arena-bottom{background:linear-gradient(90deg,#3b4d37ed,#273b2bed);color:#f5e6c1}
+.arena-location{color:#e7c77e}
+.arena-currency{border:1px solid #d1b16b;border-radius:2px;background:#263729;color:#f6df9e}
+.arena-bottom{border-top:2px solid #a88b55}
+.quest-list-head{color:#4b3823}
+.quest-list-head small{color:#806b4d}
+.quest-scroll{
+  border:3px solid #a98a58;border-radius:2px;
+  background:repeating-linear-gradient(0deg,rgba(119,86,43,.025) 0,rgba(119,86,43,.025) 1px,transparent 1px,transparent 4px),#f0e2bd;
+  scrollbar-color:#a98a58 #dfcda4
+}
+.quest-row{border-bottom:1px dashed #c2a779}
+.quest-thumb{background:#e1d0a7;border:2px solid #b69a68;border-radius:2px}
+.quest-info b{color:#44321f;text-shadow:none}
+.quest-info small{color:#806b4d}
+.quest-info .deadline-text{color:#a34c2d}
+.quest-row.cleared .quest-info b{color:#89795f}
+.quest-row.cleared{opacity:.58}
+.quest-penalty-note{color:#896f4a}
+.arena-clear{border:2px solid #d7bd7d;border-radius:2px;background:#273c2cdd;color:#f4df9d}
+
+/* Small pixel-art details: crisp corners, engraved section labels. */
+@media(min-width:700px){main{padding-top:24px}.card{padding:16px}}
+@media(max-width:600px){
+  .top h1{font-size:20px}
+  .card{padding:11px}
+  nav{gap:2px}
+  nav button{font-size:11px;padding:8px 1px}
+}
+@media(prefers-reduced-motion:reduce){.card:before,.card:after{animation:none}}
+
+
+/* ===== GROW: 고대 길드 / 16-bit 판타지 RPG 리스킨 ===== */
+:root{
+ --bg:#39291f; --panel:#f2d9a0; --ink:#49301f; --mute:#876344;
+ --line:#98633a; --gold:#e7a832; --acc:#49683d; --on:#fff2cf; --red:#a94332;
+ color-scheme:light;
+}
+body{
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(235,190,105,.18),transparent 55%),
+  repeating-linear-gradient(0deg,rgba(27,17,12,.08) 0 2px,transparent 2px 5px),
+  linear-gradient(180deg,#493329 0%,#2d211c 100%);
+ color:var(--ink);
+ font-family:"Galmuri11","Galmuri9","Apple SD Gothic Neo","Malgun Gothic",monospace;
+}
+main{position:relative;isolation:isolate;padding-top:18px}
+main:before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.12;
+ background-image:radial-gradient(#f4d69a 1px,transparent 1px);
+ background-size:7px 7px;
+}
+.top{padding:8px 10px 12px;border-bottom:3px solid #b98749;color:#f6dfb1}
+.top small,.top .mute,.top .tag{color:#d8b987}
+h1,h2{font-weight:700;letter-spacing:.3px}
+h1{color:#ffe3a6;text-shadow:2px 2px #5b3822,3px 3px #241711}
+.card,.mc,.pc{
+ background-color:#f3dca8;
+ background-image:
+  linear-gradient(rgba(255,245,211,.2),rgba(151,94,43,.08)),
+  url("assets/guild_parchment_frame.png");
+ background-size:100% 100%;
+ background-position:center;
+ border:7px solid transparent;
+ border-image-source:url("assets/guild_parchment_frame.png");
+ border-image-slice:90 fill;
+ border-image-width:18px;
+ border-image-repeat:stretch;
+ box-shadow:0 5px 0 #291a14,0 7px 0 #98643a, inset 0 0 18px rgba(112,65,28,.13);
+}
+.stage{
+ background:
+  linear-gradient(180deg,rgba(37,29,30,.94),rgba(75,49,36,.96)),
+  url("assets/forest_battle_bg.png") center/cover;
+ border:4px solid #d8a84d;
+ box-shadow:0 5px 0 #261912, inset 0 0 0 2px #79502d;
+ color:#fff0c7;
+}
+.stage .tier{color:#ffd477}
+.b,.b.g{
+ border:3px solid #d7a14b;background:linear-gradient(#6f8c4d,#405d35);
+ color:#fff2cf;text-shadow:1px 1px #26351f;
+ box-shadow:0 4px 0 #2b2419, inset 0 2px rgba(255,255,255,.22);
+ border-radius:3px;
+}
+.b.g{background:linear-gradient(#9c7043,#70462d);border-color:#d5a15b}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 #2b2419}
+input,select,textarea{
+ background:#f8e9c3;border:2px solid #a87948;color:#4a3020;
+ box-shadow:inset 0 2px 4px rgba(78,45,21,.12)
+}
+nav{
+ background:linear-gradient(180deg,#765037,#39251c);
+ border-top:5px solid #d7a14b;
+ box-shadow:0 -5px 0 #211611,0 -7px 0 #9c6938;
+}
+nav button{
+ color:#f2d6a1;text-shadow:1px 1px #2b1a13;
+ border:2px solid transparent;border-radius:3px;
+}
+nav button[aria-current=true]{
+ background:linear-gradient(#e7bd62,#b7792f);
+ border:2px solid #ffe3a0;color:#422718;
+ box-shadow:0 2px 0 #25170f,inset 0 0 0 2px rgba(255,255,255,.25);
+ text-shadow:none;font-weight:bold;
+}
+.sec{color:#82512b;text-shadow:1px 1px #f8e7bb;font-weight:bold}
+h3{color:#80532e}
+.srow .l{font-weight:bold;color:#543720}
+.bar{background:#79543a;border:2px solid #6d472d;box-shadow:inset 0 0 0 2px #d6b77d}
+.bar i{background:linear-gradient(90deg,#b87836,#f2c65e);border-right:2px solid #ffe6a0}
+.mc{padding:8px 6px 10px}
+.mc.dead{filter:saturate(.65)}
+.hp{background:#69452f;border:1px solid #452a1c}
+.hp i{background:linear-gradient(90deg,#a53d2f,#e56c42)}
+.quest-scroll{background:#ead09a;border:4px solid #95643c;box-shadow:inset 0 0 12px rgba(83,48,24,.16)}
+.quest-row{border-bottom:2px dashed #b88b56}
+.quest-thumb{background:#d7b77b;border:2px solid #98663c}
+.battle-scene{
+ background:
+  linear-gradient(180deg,rgba(31,35,29,.12),rgba(31,25,20,.65)),
+  url("assets/forest_battle_bg.png") center 55%/cover;
+ border:5px solid #d9a64e;box-shadow:0 5px 0 #241710,inset 0 0 0 2px #6b4529;
+ border-radius:2px;
+}
+.battle-label{color:#ffe09a;text-shadow:1px 1px #3a2418}
+.battle-caption{color:#fff0ca;text-shadow:1px 1px #2c1b12}
+.battle-vs{color:#ffd36c}
+#toast{
+ background:linear-gradient(#f8dc9b,#d9a85c);color:#482d1b;
+ border:4px solid #82512d;box-shadow:0 4px 0 #261710;
+}
+#undo{
+ background:linear-gradient(#f6e2b3,#d9b77b);color:#4a2e1b;
+ border:3px solid #b17b3d;box-shadow:0 3px 0 #291a13;
+}
+.streak{color:#ffda77}
+.empty{color:#8d6944}
+.day{background:#f1dcae;border:2px solid #bd9460;color:#553922}
+.day.now{border-color:#b7792f;box-shadow:inset 0 0 0 2px #f9df9b}
+.day.sel{background:#66804a;color:#fff2ce;border-color:#d5aa59}
+.q{border-top:2px dashed #bd9460}
+.pc.on,.mc:focus-within{border-color:#d69b39;box-shadow:0 5px 0 #80502b,0 0 0 2px #ffe3a0}
+@media(max-width:420px){
+ main{padding-left:10px;padding-right:10px}
+ .card{border-image-width:14px}
+ .battle-scene{min-height:160px}
 }
