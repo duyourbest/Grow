@@ -521,3 +521,66 @@ h3{color:#80532e}
 .stage .tier{color:#ffd477!important}
 /* Keep parchment frame pixels crisp and at a consistent border thickness on all viewports */
 .card,.mc,.pc{border-width:18px;border-image-width:18px;image-rendering:pixelated}
+
+
+/* ===== 2026-12 polish: clean guild UI + immersive battle field ===== */
+:root{--bg:#d9c79f;--panel:#f5e7c5;--ink:#352719;--mute:#715b3d;--line:#a98b5c;--gold:#d39a32;--acc:#496747;--on:#fff2d2}
+html{background:#bda77d}
+body{background:#d9c79f;background-image:linear-gradient(180deg,#e4d4b2 0%,#d7c39a 100%);background-attachment:fixed}
+.top{border-bottom:2px solid #9a7a4d;padding:7px 4px 12px}
+.top h1{color:#342416!important;background:#f7e9c9;border:2px solid #9b7848;box-shadow:0 3px 0 #795c37,inset 0 0 0 2px #fff4d7;border-radius:3px;padding:5px 12px;text-shadow:1px 1px 0 #fff1cc;font-weight:700;display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.top small{color:#60482c!important;font-weight:600;text-shadow:none}
+.streak{color:#714716;text-shadow:none;font-weight:700}
+.card:before,.card:after{content:none!important}
+.card,.mc,.pc{background-image:linear-gradient(145deg,rgba(255,249,229,.42),rgba(255,249,229,0) 55%)!important}
+/* No decorative speckles or repeating dot textures on the page. */
+nav{background-image:linear-gradient(180deg,#eadbb8,#d9c59a)!important}
+.quest-toolbar>div:first-child>b{font-size:17px;color:#3b2b1b}
+.quest-toolbar small,.quest-list-head small{color:#725a3a!important}
+.rpg-arena{border:4px solid #755631;border-radius:7px;background:#17263a;box-shadow:0 6px 0 #5e472d, inset 0 0 0 2px #e9ca82}
+.arena-top,.arena-bottom{background:linear-gradient(90deg,#17283b,#304b3c 50%,#17283b);color:#f9edcf;padding:8px 14px}
+.arena-location{color:#ffe19a;font-weight:700;letter-spacing:2px}
+.arena-currency{background:#142238;border:2px solid #c9a45b;color:#ffedbf;font-weight:700}
+.arena-scene{height:clamp(245px,34vw,340px);background-size:cover;background-position:center 67%;image-rendering:auto}
+.arena-scene:before{z-index:0;background:linear-gradient(180deg,rgba(15,35,55,.02) 0%,rgba(15,35,55,0) 52%,rgba(16,29,25,.26) 100%)}
+.arena-ground{height:39px;border-top:4px solid #c1e878;background:linear-gradient(#76c94c 0 7px,#468c39 7px 15px,#57402e 15px 100%);box-shadow:inset 0 5px 0 rgba(255,255,255,.16)}
+.arena-hero-wrap{left:8%;bottom:31px;width:136px;height:220px}
+.arena-name{top:2px;background:#17283bf2;color:#fff3d4;border:2px solid #e2bd70;border-radius:5px;padding:3px 11px;font-size:12px;font-weight:700;text-shadow:0 1px 2px #101a29;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.arena-hero{width:124px;height:178px;filter:drop-shadow(0 4px 0 #19251f) drop-shadow(0 0 5px rgba(255,215,115,.25))}
+.arena-pet-wrap{left:-12px;bottom:-4px}.arena-pet{width:94px;height:94px;filter:drop-shadow(0 4px 0 #203020)}
+.arena-shadow{width:110px;height:13px;background:rgba(12,24,18,.48);filter:none}
+.arena-enemies{left:36%;right:4%;bottom:30px;height:220px;gap:clamp(8px,2vw,24px)}
+.arena-enemy{width:min(23%,150px);min-width:65px;filter:drop-shadow(0 3px 0 rgba(24,34,24,.45))}
+.arena-enemy .arena-mon{height:150px;max-width:100%;object-fit:contain}
+.arena-enemy small{font-size:11px;font-weight:700;padding:3px 8px;background:#17283bed;border:1px solid #c6a765;color:#fff0cb;border-radius:4px;max-width:95%;text-shadow:0 1px 2px #111}
+.arena-hp{height:8px;width:78%;border:1px solid #321e20;border-radius:8px;background:#49333a;overflow:hidden}
+.arena-hp i{background:linear-gradient(90deg,#e94f54,#ff9b63);border-radius:8px}
+.arena-particles{display:none!important}
+.arena-clear{font-weight:700;border:2px solid #d9b76e;background:#17283bf2;border-radius:5px}
+.arena-bottom{font-weight:600;border-top:2px solid #94784a}
+.quest-list-head{margin-top:16px;padding:0 3px 5px;border-bottom:2px solid #a88b5d}
+.quest-list-head>b{font-size:16px;color:#3b2b1b}
+.quest-scroll{border:3px solid #98794d;border-radius:5px;background:#f2e4c4;box-shadow:inset 0 0 0 2px #fff3d7;scrollbar-color:#98794d #e4d1a8}
+.quest-row{min-height:76px;border-bottom:1px solid #d0b98b;padding:8px 9px}
+.quest-row:hover{background:#f8edcf}
+.quest-thumb{width:56px;height:56px;flex-basis:56px;background:#e4d1a8;border:2px solid #b79a69;border-radius:5px;box-shadow:inset 0 0 0 2px rgba(255,246,218,.6)}
+.row-mon{width:49px;height:49px;image-rendering:pixelated}
+.quest-info b{font-size:14px;color:#3b2a19;text-shadow:none}
+.quest-info small{font-size:11px;color:#79603e}
+.quest-info .deadline-text{color:#a3422e;font-weight:700}
+.quest-row .b{border-radius:4px}
+.quest-penalty-note{color:#745a38;font-size:11px}
+@media(max-width:600px){
+ .arena-scene{height:235px;background-position:center 69%}
+ .arena-hero-wrap{left:3%;width:100px;height:174px}
+ .arena-hero{width:94px;height:138px}
+ .arena-pet{width:70px;height:70px}
+ .arena-enemies{left:31%;right:2%;height:172px;bottom:29px}
+ .arena-enemy{min-width:52px}
+ .arena-enemy .arena-mon{height:105px}
+ .arena-enemy small{font-size:9px;padding:2px 4px}
+ .arena-name{font-size:10px;padding:2px 6px}
+ .quest-row{gap:7px;padding:7px 5px}
+ .quest-thumb{width:47px;height:47px;flex-basis:47px}
+ .row-mon{width:41px;height:41px}
+}
