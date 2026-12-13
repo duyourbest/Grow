@@ -417,9 +417,10 @@ h1{color:#ffe3a6;text-shadow:2px 2px #5b3822,3px 3px #241711}
  background-repeat:no-repeat;
  border:18px solid transparent;
  border-image-source:url("assets/guild_parchment_frame.png");
- border-image-slice:90;
+ border-image-slice:18 fill;
  border-image-width:18px;
- border-image-repeat:round;
+ border-image-repeat:repeat;
+ image-rendering:pixelated;
  box-shadow:0 5px 0 #291a14,0 7px 0 #98643a, inset 0 0 18px rgba(112,65,28,.13);
 }
 .stage{
@@ -497,7 +498,6 @@ h3{color:#80532e}
 .pc.on,.mc:focus-within{border-color:#d69b39;box-shadow:0 5px 0 #80502b,0 0 0 2px #ffe3a0}
 @media(max-width:420px){
  main{padding-left:10px;padding-right:10px}
- .card{border-image-width:14px}
  .battle-scene{min-height:160px}
 }
 
@@ -512,4 +512,12 @@ h3{color:#80532e}
 .card,.mc,.pc{color:#3b281b}
 .card .mute,.card .tag,.mc .mi,.pc .mute{color:#65472e}
 .card .sec,.card h2,.card h3,.pc h3{color:#56351f}
-@media(max-width:420px){.card,.mc,.pc{border-width:14px;border-image-width:14px}}
+
+
+/* Character tab: explicit contrast for every text layer */
+.stage{color:#fff4d7!important}
+.stage :is(.tier,.mute,.tag,small,.lv,.srow,.fcol,.fcol div,.fcol span){color:#fff0c4!important;text-shadow:1px 1px 2px #24170f}
+.stage svg text{fill:#fff0c4!important;stroke:#392519!important;stroke-width:2px;paint-order:stroke fill}
+.stage .tier{color:#ffd477!important}
+/* Keep parchment frame pixels crisp and at a consistent border thickness on all viewports */
+.card,.mc,.pc{border-width:18px;border-image-width:18px;image-rendering:pixelated}
