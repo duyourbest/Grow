@@ -148,7 +148,7 @@ body:has(.rpg-arena) main{max-width:980px;padding-top:10px}
 .arena-hero-wrap{position:absolute;z-index:2;left:7%;bottom:27px;width:112px;height:188px;display:flex;align-items:center;justify-content:flex-end;flex-direction:column}
 .arena-name{position:absolute;top:0;left:50%;transform:translateX(-50%);white-space:nowrap;padding:2px 8px;border:1px solid #e3c27b;border-radius:4px;background:#17233be8;font-size:11px}
 .arena-hero{height:154px;width:100px;object-fit:contain;object-position:center bottom;transform:scaleX(-1);filter:drop-shadow(2px 3px 0 #18202a);animation:hero-battle .65s ease-in-out infinite alternate;transform-origin:50% 100%}
-.arena-pet{position:absolute;left:-35px;bottom:7px;z-index:3;animation:pet-battle .8s ease-in-out infinite alternate}.arena-pet img,.arena-pet .px{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 0 #203020)}
+.arena-pet-wrap{position:absolute;left:-8px;bottom:-5px;z-index:3}.arena-pet{display:block;width:88px;height:88px;object-fit:contain;animation:pet-battle .8s ease-in-out infinite alternate;filter:drop-shadow(0 4px 0 #203020) drop-shadow(0 0 4px rgba(255,239,153,.45))}
 .arena-shadow{position:absolute;bottom:0;width:92px;height:12px;border-radius:50%;background:#17251c88;filter:blur(2px)}
 .arena-enemies{position:absolute;left:37%;right:3%;bottom:27px;height:178px;display:flex;align-items:flex-end;justify-content:space-around;gap:4px}
 .arena-enemy{position:relative;display:flex;align-items:center;flex-direction:column;width:min(19%,112px);min-width:48px;transform:translateX(calc(var(--approach,0)*-85px));animation:monster-idle 1.1s ease-in-out infinite alternate;animation-delay:calc(var(--enemy-index)*-.17s)}
@@ -170,7 +170,7 @@ body:has(.rpg-arena) main{max-width:980px;padding-top:10px}
 @keyframes particle-glow{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-7px)}}
 @keyframes danger-flash{50%{opacity:.35}}
 @keyframes quest-defeat{0%{transform:translateX(0) rotate(0);opacity:1}35%{transform:translateX(12px) rotate(5deg);filter:grayscale(1)}65%{opacity:.25}100%{transform:translateX(45px) rotate(12deg);opacity:0}}
-@media(max-width:600px){body:has(.rpg-arena) main{padding-left:9px;padding-right:9px}.arena-scene{height:218px;background-position:center 70%}.arena-hero-wrap{left:3%;height:164px;width:88px}.arena-hero{height:132px;width:84px}.arena-enemies{left:31%;right:1%;height:150px}.arena-enemy .arena-mon{height:82px}.arena-pet{left:-21px}.arena-pet img,.arena-pet .px{width:46px;height:46px}.quest-scroll{max-height:42vh}.quest-toolbar{align-items:flex-start}.quest-toolbar .bar2{flex-wrap:wrap;justify-content:flex-end}.deadline-field{width:100%;flex-wrap:wrap}.deadline-field input{flex:1;min-width:0}}
+@media(max-width:600px){body:has(.rpg-arena) main{padding-left:9px;padding-right:9px}.arena-scene{height:218px;background-position:center 70%}.arena-hero-wrap{left:3%;height:164px;width:88px}.arena-hero{height:132px;width:84px}.arena-enemies{left:31%;right:1%;height:150px}.arena-enemy .arena-mon{height:82px}.arena-pet-wrap{left:-4px;bottom:-6px}.arena-pet{width:68px;height:68px}.quest-scroll{max-height:42vh}.quest-toolbar{align-items:flex-start}.quest-toolbar .bar2{flex-wrap:wrap;justify-content:flex-end}.deadline-field{width:100%;flex-wrap:wrap}.deadline-field input{flex:1;min-width:0}}
 @media(prefers-reduced-motion:reduce){.arena-hero,.arena-pet,.arena-enemy,.arena-particles{animation:none!important}}
 
 
@@ -180,8 +180,8 @@ body:has(.rpg-arena) main{max-width:980px;padding-top:10px}
 .arena-enemy .arena-mon{width:100%;height:142px;object-fit:contain;object-position:center bottom}
 .arena-ground{z-index:1}
 .arena-hero-wrap{z-index:3}
-.arena-pet{left:-8px;bottom:2px}
-.arena-pet img,.arena-pet .px{width:88px;height:88px;object-fit:contain;transform:scaleX(1);transform-origin:center;filter:drop-shadow(0 4px 0 #203020) drop-shadow(0 0 4px rgba(255,239,153,.45))}
+.arena-pet-wrap{left:-8px;bottom:-5px}
+.arena-pet{width:88px;height:88px;object-fit:contain;transform-origin:center bottom}
 .quest-info b{color:#fff4d8;text-shadow:0 1px 2px #080f1d}
 .quest-info small{color:#d5deec}
 .quest-info .deadline-text{color:#ffd17b}
@@ -202,8 +202,8 @@ body:has(.rpg-arena) main{max-width:980px;padding-top:10px}
   .arena-enemies{bottom:6px;height:174px}
   .arena-enemy{width:min(24%,104px);min-width:54px}
   .arena-enemy .arena-mon{height:116px}
-  .arena-pet{left:-4px;bottom:1px}
-  .arena-pet img,.arena-pet .px{width:68px;height:68px}
+  .arena-pet-wrap{left:-4px;bottom:-6px}
+  .arena-pet{width:68px;height:68px}
 }
 
 /* 몬스터 크기: 일간은 기본 크기 유지, 주간/월간은 단계적으로 확대 */
@@ -232,10 +232,7 @@ body:has(.rpg-arena) main{max-width:980px;padding-top:10px}
 }
 
 
-/* ===== Quest battle pet: authoritative sprite direction and sizing =====
-   spr() assigns both "px" and "arena-pet" classes to the image itself.
-   Therefore target the image as .arena-pet.px (not .arena-pet .px).
-*/
+/* 퀘스트 전투 펫 방향 */
 .arena-pet.px {
   transform: scaleX(-1) !important;
   transform-origin: center bottom;
