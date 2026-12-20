@@ -170,67 +170,78 @@ return head()+`<div class="card"><h2>보상 상자</h2><p class="mute">진단 �
 return `<div class="q${c?' done':''}">${spr('chest')}<div class="t">${esc(r.text)}<div class="tag">${nm(r.stat)} Lv +${r.gain} (현재 +${Math.max(0,g)})</div></div>${c?'<span class="tag">수령함</span>':`<button class="b sm${ok?'':' g'}" data-act="claim" data-id="${r.id}" ${ok?'':'disabled'}>${ok?'열기':'잠김'}</button>`}<button class="x" data-act="rdel" data-id="${r.id}" aria-label="삭제">✕</button></div>`}).join('')}</div>
 <div class="card"><h2>보상 추가</h2><div class="form"><input id="rt" type="text" maxlength="40" placeholder="예: 갖고 싶던 운동화" aria-label="보상 이름"><select id="rs" aria-label="조건 능력치">${opt}</select><label>+<input id="rg" type="number" min="1" max="99" value="3" style="width:60px" aria-label="레벨 수">Lv</label><button class="b" data-act="radd">추가</button></div></div>`}
 
-/* ===== 전투 캐릭터 애니메이션: 개별 PNG 파일을 직접 교체 ===== */
+/* ===== 전투 캐릭터 애니메이션: 프레임 사전 로딩 + 안정적인 순차 재생 ===== */
 let battleHeroTimer = null;
 let battleHeroElement = null;
+let battleHeroRunId = 0;
 const battleHeroFrameCounts = { idle: 4, run: 4, attack: 4, magic: 4, hit: 4 };
-const battleHeroFrameCache = {};
+const battleHeroFrameCache = new Map();
+
+function loadBattleHeroFrame(mode, frame) {
+  const src = `assets/battle_hero_${mode}_${frame}.png`;
+  if (battleHeroFrameCache.has(src)) return battleHeroFrameCache.get(src);
+  const promise = new Promise(resolve => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => {
+      if (mode !== 'idle') {
+        loadBattleHeroFrame('idle', 0).then(resolve);
+      } else {
+        resolve(null);
+      }
+    };
+    image.src = src;
+  });
+  battleHeroFrameCache.set(src, promise);
+  return promise;
+}
+
 function preloadBattleHeroFrames() {
   Object.entries(battleHeroFrameCounts).forEach(([mode, count]) => {
-    for (let i = 0; i < count; i++) {
-      const src = `assets/battle_hero_${mode}_${i}.png`;
-      if (battleHeroFrameCache[src]) continue;
-      const image = new Image();
-      image.src = src;
-      battleHeroFrameCache[src] = image;
-    }
+    for (let i = 0; i < count; i++) loadBattleHeroFrame(mode, i);
   });
 }
-function setBattleHeroFrame(mode, frame) {
+
+async function setBattleHeroFrame(mode, frame, runId) {
+  const image = await loadBattleHeroFrame(mode, frame);
+  if (!image || runId !== battleHeroRunId) return false;
   const el = document.querySelector('.arena-hero-sprite');
-  if (!el) return null;
-  const src = `assets/battle_hero_${mode}_${frame}.png`;
-  const cached = battleHeroFrameCache[src];
-  if (cached && !cached.complete) return el;
-  el.onerror = () => {
-    el.onerror = null;
-    el.src = 'assets/battle_hero_idle_0.png';
-  };
-  el.src = src;
+  if (!el || !el.isConnected) return false;
+  battleHeroElement = el;
+  if (el.src !== image.src) el.src = image.src;
   el.dataset.mode = mode;
   el.dataset.frame = String(frame);
-  battleHeroElement = el;
-  return el;
+  return true;
 }
+
 function playBattleHero(mode = 'idle') {
-  const el = document.querySelector('.arena-hero-sprite');
-  if (!el) return;
-  if (battleHeroTimer) clearInterval(battleHeroTimer);
-  battleHeroElement = el;
+  if (battleHeroTimer) clearTimeout(battleHeroTimer);
+  battleHeroTimer = null;
+  const runId = ++battleHeroRunId;
   const count = battleHeroFrameCounts[mode] || 4;
   let index = 0;
-  setBattleHeroFrame(mode, index);
-  const delay = mode === 'idle' ? 520 : 145;
-  battleHeroTimer = setInterval(() => {
-    if (!battleHeroElement || !battleHeroElement.isConnected) {
-      clearInterval(battleHeroTimer);
-      battleHeroTimer = null;
-      return;
-    }
-    index++;
+  // Idle is deliberately calm; action frames advance faster for a connected swing.
+  const frameDelay = mode === 'idle' ? 360 : mode === 'run' ? 105 : 112;
+
+  const advance = async () => {
+    if (runId !== battleHeroRunId) return;
+    const shown = await setBattleHeroFrame(mode, index, runId);
+    if (!shown || runId !== battleHeroRunId) return;
+    index += 1;
     if (index >= count) {
       if (mode === 'idle') {
         index = 0;
       } else {
-        clearInterval(battleHeroTimer);
         battleHeroTimer = null;
         playBattleHero('idle');
         return;
       }
     }
-    setBattleHeroFrame(mode, index);
-  }, delay);
+    battleHeroTimer = setTimeout(advance, frameDelay);
+  };
+  advance();
 }
+
 preloadBattleHeroFrames();
 
 function render(){

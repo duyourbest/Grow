@@ -586,126 +586,20 @@ nav{background-image:linear-gradient(180deg,#eadbb8,#d9c59a)!important}
 }
 
 
-/* ===== Battle sprite-sheet integration ===== */
-.arena-hero-sprite{
-  position:absolute;left:50%;bottom:0;transform:translateX(-50%);
-  width:178px;height:178px;z-index:3;
-  background-image:url("assets/battle_hero_idle.png");
-  background-repeat:no-repeat;background-size:400% 100%;background-position:0 0;
-  image-rendering:pixelated;image-rendering:crisp-edges;
-  filter:drop-shadow(0 4px 2px rgba(16,25,22,.42));
-  animation:battle-hero-idle .9s steps(4,end) infinite;
-}
-@keyframes battle-hero-idle{
-  0%{background-position:0 0}25%{background-position:33.333% 0}
-  50%{background-position:66.666% 0}75%,100%{background-position:100% 0}
-}
-.arena-hero-sprite.attack{
-  background-image:url("assets/battle_hero_attack.png");
-  animation:battle-hero-action .56s steps(4,end) 1 forwards;
-}
-.arena-hero-sprite.magic{
-  background-image:url("assets/battle_hero_magic.png");
-  animation:battle-hero-action .72s steps(4,end) 1 forwards;
-}
-@keyframes battle-hero-action{
-  0%{background-position:0 0}100%{background-position:100% 0}
-}
-.arena-enemy.enemy-hit{animation:arena-enemy-hit .34s ease-in-out;filter:brightness(1.8) drop-shadow(0 0 8px rgba(255,232,145,.9))}
-@keyframes arena-enemy-hit{
-  0%,100%{translate:0 0;filter:brightness(1)}20%{translate:-8px 0;filter:brightness(2)}45%{translate:7px 0;filter:brightness(1.7)}70%{translate:-4px 0;filter:brightness(1.35)}
-}
-.arena-pet-wrap.pet-attacking{animation:pet-companion-pounce .48s cubic-bezier(.2,.8,.3,1)}
-@keyframes pet-companion-pounce{
-  0%{transform:translate(0,0) scale(1)}35%{transform:translate(28px,-18px) scale(1.08)}70%{transform:translate(40px,0) scale(.98)}100%{transform:translate(0,0) scale(1)}
-}
-/* Hide only known optional Gemini badge overlays; no game assets are affected. */
-#gemini-logo,.gemini-logo,.gemini-watermark,[data-gemini-watermark]{display:none!important}
-@media(max-width:600px){
- .arena-hero-sprite{width:142px;height:142px;bottom:0}
-}
-@media(prefers-reduced-motion:reduce){.arena-hero-sprite,.arena-pet-wrap.pet-attacking,.arena-enemy.enemy-hit{animation:none!important}}
-
-
-/* ===== Battle sprite correction: stable size and discrete frame changes ===== */
-.arena-hero-sprite{
-  width:128px !important;
-  height:128px !important;
-  left:50% !important;
-  bottom:0 !important;
-  transform:translateX(-50%) !important;
-  background-repeat:no-repeat !important;
-  background-size:400% 100% !important;
-  background-position:0 0;
-  animation:battle-hero-idle-fixed 1.6s steps(1,end) infinite !important;
-  transform-origin:50% 100% !important;
-}
-@keyframes battle-hero-idle-fixed{
-  0%,24.99%{background-position:0 0}
-  25%,49.99%{background-position:33.3333% 0}
-  50%,74.99%{background-position:66.6667% 0}
-  75%,100%{background-position:100% 0}
-}
-.arena-hero-sprite.attack{
-  transform:translateX(-50%) !important;
-  animation:battle-hero-action-fixed .88s steps(1,end) 1 both !important;
-}
-.arena-hero-sprite.magic{
-  transform:translateX(-50%) !important;
-  animation:battle-hero-action-fixed .96s steps(1,end) 1 both !important;
-}
-@keyframes battle-hero-action-fixed{
-  0%,24.99%{background-position:0 0}
-  25%,49.99%{background-position:33.3333% 0}
-  50%,74.99%{background-position:66.6667% 0}
-  75%,100%{background-position:100% 0}
-}
-@media(max-width:600px){
-  .arena-hero-sprite{width:108px !important;height:108px !important}
-}
-
-
-/* ===== 확정 수정: 전투 캐릭터는 개별 프레임 PNG를 교체한다. 시트 이동/스와이프 금지 ===== */
-.arena-hero-sprite {
-  width: 96px !important;
-  height: 96px !important;
-  left: 50% !important;
-  bottom: 0 !important;
-  transform: translateX(-50%) !important;
-  transform-origin: center bottom !important;
-  background-repeat: no-repeat !important;
-  background-size: contain !important;
-  background-position: center bottom !important;
-  animation: none !important;
-  transition: none !important;
-  will-change: auto !important;
-}
-.arena-hero-sprite.attack,
-.arena-hero-sprite.magic {
-  transform: translateX(-50%) !important;
-  animation: none !important;
-}
-@media (max-width: 600px) {
-  .arena-hero-sprite { width: 82px !important; height: 82px !important; }
-}
-
-
-/* ===== Final battle hero rendering fix =====
-   Use real IMG frames (not a moving sprite-sheet background).
-   Keep the original reference scale; only the image changes per frame. */
-.rpg-arena .arena-hero-wrap {
-  width: 150px !important;
-  height: 220px !important;
+/* ===== Battle sprite presentation: fixed anchor, slightly reduced scale ===== */
+.arena-hero-wrap {
   left: 7% !important;
   bottom: 27px !important;
+  width: 150px !important;
+  height: 220px !important;
   overflow: visible !important;
 }
 .rpg-arena img.arena-hero-sprite {
   display: block !important;
   position: relative !important;
   flex: 0 0 auto !important;
-  width: 168px !important;
-  height: 168px !important;
+  width: 154px !important;
+  height: 154px !important;
   max-width: none !important;
   max-height: none !important;
   object-fit: contain !important;
@@ -721,7 +615,28 @@ nav{background-image:linear-gradient(180deg,#eadbb8,#d9c59a)!important}
   opacity: 1 !important;
   visibility: visible !important;
 }
-@media (max-width: 600px) {
-  .rpg-arena .arena-hero-wrap { width: 126px !important; height: 184px !important; left: 3% !important; }
-  .rpg-arena img.arena-hero-sprite { width: 140px !important; height: 140px !important; }
+.arena-enemy.enemy-hit {
+  animation: arena-enemy-hit .34s ease-in-out;
+  filter: brightness(1.8) drop-shadow(0 0 8px rgba(255,232,145,.9));
+}
+@keyframes arena-enemy-hit {
+  0%,100% { translate: 0 0; filter: brightness(1); }
+  20% { translate: -6px 0; filter: brightness(2); }
+  45% { translate: 5px 0; filter: brightness(1.7); }
+  70% { translate: -3px 0; filter: brightness(1.35); }
+}
+.arena-pet-wrap.pet-attacking { animation: pet-companion-pounce .48s cubic-bezier(.2,.8,.3,1); }
+@keyframes pet-companion-pounce {
+  0% { transform: translate(0,0) scale(1); }
+  35% { transform: translate(24px,-12px) scale(1.05); }
+  70% { transform: translate(34px,0) scale(.99); }
+  100% { transform: translate(0,0) scale(1); }
+}
+#gemini-logo,.gemini-logo,.gemini-watermark,[data-gemini-watermark] { display:none!important; }
+@media (max-width:600px) {
+  .arena-hero-wrap { left: 3% !important; width: 126px !important; height: 184px !important; }
+  .rpg-arena img.arena-hero-sprite { width: 128px !important; height: 128px !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .arena-pet-wrap.pet-attacking,.arena-enemy.enemy-hit { animation:none!important; }
 }
