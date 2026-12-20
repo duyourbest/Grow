@@ -170,6 +170,45 @@ return head()+`<div class="card"><h2>보상 상자</h2><p class="mute">진단 �
 return `<div class="q${c?' done':''}">${spr('chest')}<div class="t">${esc(r.text)}<div class="tag">${nm(r.stat)} Lv +${r.gain} (현재 +${Math.max(0,g)})</div></div>${c?'<span class="tag">수령함</span>':`<button class="b sm${ok?'':' g'}" data-act="claim" data-id="${r.id}" ${ok?'':'disabled'}>${ok?'열기':'잠김'}</button>`}<button class="x" data-act="rdel" data-id="${r.id}" aria-label="삭제">✕</button></div>`}).join('')}</div>
 <div class="card"><h2>보상 추가</h2><div class="form"><input id="rt" type="text" maxlength="40" placeholder="예: 갖고 싶던 운동화" aria-label="보상 이름"><select id="rs" aria-label="조건 능력치">${opt}</select><label>+<input id="rg" type="number" min="1" max="99" value="3" style="width:60px" aria-label="레벨 수">Lv</label><button class="b" data-act="radd">추가</button></div></div>`}
 
+/* ===== 전투 캐릭터 프레임 재생: 시트 슬라이드 대신 개별 PNG를 교체 ===== */
+let battleHeroTimer = null;
+let battleHeroElement = null;
+function setBattleHeroFrame(mode, frame) {
+  const el = document.querySelector('.arena-hero-sprite');
+  if (!el) return null;
+  battleHeroElement = el;
+  el.style.backgroundImage = `url("assets/battle_hero_${mode}_${frame}.png")`;
+  return el;
+}
+function playBattleHero(mode = 'idle') {
+  const el = document.querySelector('.arena-hero-sprite');
+  if (!el) return;
+  if (battleHeroTimer) clearInterval(battleHeroTimer);
+  battleHeroElement = el;
+  const frames = [0, 1, 2, 3];
+  let index = 0;
+  setBattleHeroFrame(mode, frames[index]);
+  const delay = mode === 'idle' ? 650 : 125;
+  battleHeroTimer = setInterval(() => {
+    if (!battleHeroElement || !battleHeroElement.isConnected) {
+      clearInterval(battleHeroTimer);
+      battleHeroTimer = null;
+      return;
+    }
+    index++;
+    if (index >= frames.length) {
+      if (mode === 'idle') index = 0;
+      else {
+        clearInterval(battleHeroTimer);
+        battleHeroTimer = null;
+        playBattleHero('idle');
+        return;
+      }
+    }
+    setBattleHeroFrame(mode, frames[index]);
+  }, delay);
+}
+
 function render(){
 stopField();
 undoBtn();
@@ -179,7 +218,7 @@ app.dataset.ready='1';
 if(!S.init){nav.hidden=true;app.innerHTML=vDiag();return}
 nav.hidden=false;
 nav.innerHTML=[['home','🧙 캐릭터'],['quests','⚔️ 퀘스트'],['journal','📖 일지'],['pets','🐾 펫'],['rewards','🎁 보상']].map(t=>`<button data-tab="${t[0]}" ${tab===t[0]?'aria-current="true"':''}>${t[1]}</button>`).join('');
-app.innerHTML={home:vHome,quests:vQuests,journal:vJournal,pets:vPets,rewards:vRewards}[tab]();if(tab==='home')startField()}
+app.innerHTML={home:vHome,quests:vQuests,journal:vJournal,pets:vPets,rewards:vRewards}[tab]();if(tab==='home')startField();if(tab==='quests')playBattleHero('idle');else if(battleHeroTimer){clearInterval(battleHeroTimer);battleHeroTimer=null}}
 
 /* ===== 내보내기 ===== */
 function buildTxt(a,b){
@@ -206,7 +245,7 @@ const UN={del:'퀘스트 삭제',rep:'반복 변경',claim:'보상 수령',rdel:
 if(UN[act]&&!(act==='rediag'&&!armReset))snap(UN[act]);
 if(petAct(act,id))return;
 if(act==='start'){S.name=$('#nm').value.trim()||'용사';document.querySelectorAll('[data-sc]').forEach(r=>{const s=+r.value;S.xp[r.dataset.sc]=xpFor(s);S.start[r.dataset.sc]=s});S.init=true;if(!S.pets.gift){S.pets.gift=1;S.pets.eggs++}save();tab='home';render();toast('모험 시작! 🥚 알을 받았어요')}
-else if(act==='fight'){const enemy=document.querySelector(`.arena-enemy[data-enemy-id="${CSS.escape(id)}"]`);const hero=document.querySelector('.arena-hero-sprite');const pet=document.querySelector('.arena-pet-wrap');const quest=S.quests.find(q=>q.id===id);if(hero){hero.classList.remove('attack','magic');void hero.offsetWidth;hero.classList.add(quest&&quest.stat==='mind'?'magic':'attack');setTimeout(()=>hero&&hero.classList.remove('attack','magic'),760)}if(pet){pet.classList.remove('pet-attacking');void pet.offsetWidth;pet.classList.add('pet-attacking');setTimeout(()=>pet&&pet.classList.remove('pet-attacking'),520)}if(enemy){enemy.classList.remove('enemy-danger');enemy.classList.add('enemy-hit');setTimeout(()=>{enemy.classList.remove('enemy-hit');enemy.classList.add('enemy-defeating')},390);setTimeout(()=>complete(id),1010)}else complete(id)}
+else if(act==='fight'){const enemy=document.querySelector(`.arena-enemy[data-enemy-id="${CSS.escape(id)}"]`);const hero=document.querySelector('.arena-hero-sprite');const pet=document.querySelector('.arena-pet-wrap');const quest=S.quests.find(q=>q.id===id);if(hero){playBattleHero(quest&&quest.stat==='mind'?'magic':'attack')}if(pet){pet.classList.remove('pet-attacking');void pet.offsetWidth;pet.classList.add('pet-attacking');setTimeout(()=>pet&&pet.classList.remove('pet-attacking'),520)}if(enemy){enemy.classList.remove('enemy-danger');enemy.classList.add('enemy-hit');setTimeout(()=>{enemy.classList.remove('enemy-hit');enemy.classList.add('enemy-defeating')},390);setTimeout(()=>complete(id),1010)}else complete(id)}
 else if(act==='rep'){const q=S.quests.find(x=>x.id===id);q.repeat=!q.repeat;if(q.repeat&&q.doneKey!==keyOf(q.cycle))q.doneKey='';save();render()}
 else if(act==='del'){S.quests=S.quests.filter(x=>x.id!==id);save();render()}
 else if(act==='addtog'){addOpen=!addOpen;render()}

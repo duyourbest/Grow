@@ -663,3 +663,28 @@ nav{background-image:linear-gradient(180deg,#eadbb8,#d9c59a)!important}
 @media(max-width:600px){
   .arena-hero-sprite{width:108px !important;height:108px !important}
 }
+
+
+/* ===== 확정 수정: 전투 캐릭터는 개별 프레임 PNG를 교체한다. 시트 이동/스와이프 금지 ===== */
+.arena-hero-sprite {
+  width: 96px !important;
+  height: 96px !important;
+  left: 50% !important;
+  bottom: 0 !important;
+  transform: translateX(-50%) !important;
+  transform-origin: center bottom !important;
+  background-repeat: no-repeat !important;
+  background-size: contain !important;
+  background-position: center bottom !important;
+  animation: none !important;
+  transition: none !important;
+  will-change: auto !important;
+}
+.arena-hero-sprite.attack,
+.arena-hero-sprite.magic {
+  transform: translateX(-50%) !important;
+  animation: none !important;
+}
+@media (max-width: 600px) {
+  .arena-hero-sprite { width: 82px !important; height: 82px !important; }
+}
