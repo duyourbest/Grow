@@ -688,3 +688,40 @@ nav{background-image:linear-gradient(180deg,#eadbb8,#d9c59a)!important}
 @media (max-width: 600px) {
   .arena-hero-sprite { width: 82px !important; height: 82px !important; }
 }
+
+
+/* ===== Final battle hero rendering fix =====
+   Use real IMG frames (not a moving sprite-sheet background).
+   Keep the original reference scale; only the image changes per frame. */
+.rpg-arena .arena-hero-wrap {
+  width: 150px !important;
+  height: 220px !important;
+  left: 7% !important;
+  bottom: 27px !important;
+  overflow: visible !important;
+}
+.rpg-arena img.arena-hero-sprite {
+  display: block !important;
+  position: relative !important;
+  flex: 0 0 auto !important;
+  width: 168px !important;
+  height: 168px !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
+  background: none !important;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 2px rgba(16,25,22,.4));
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+@media (max-width: 600px) {
+  .rpg-arena .arena-hero-wrap { width: 126px !important; height: 184px !important; left: 3% !important; }
+  .rpg-arena img.arena-hero-sprite { width: 140px !important; height: 140px !important; }
+}

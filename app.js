@@ -141,7 +141,7 @@ const now=Date.now();
 const enemyHtml=pending.slice(0,5).map((q,i)=>{const due=q.deadline?new Date(q.deadline).getTime():0,from=q.createdAt?new Date(q.createdAt).getTime():now,progress=due>from?Math.max(0,Math.min(.78,(now-from)/(due-from)*.78)):0;return `<div class="arena-enemy ${due&&due<=now?'enemy-danger':''}" data-cycle="${q.cycle}" data-enemy-id="${q.id}" style="--approach:${progress};--enemy-index:${i}">${spr('mon_'+q.cycle,'arena-mon')}<span class="arena-hp"><i></i></span><small>${esc(q.title)}</small></div>`}).join('');
 const compId=S.pets&&S.pets.comp,compOwned=!!(compId&&PETS[compId]&&S.pets.owned&&S.pets.owned[compId]),compStage=compOwned?Math.max(0,Math.min(2,Number(S.pets.owned[compId].stage)||0)):0;
 return head()+`<div class="quest-toolbar"><div><b>모험 필드</b><small>미완료 퀘스트를 처치하고 경험치를 얻으세요.</small></div><div class="bar2"><button class="b" data-act="addtog">${addOpen?'닫기':'＋ 퀘스트'}</button><button class="b g" data-act="edtog">${editMode?'편집 끝':'⚙ 편집'}</button></div></div>${form}
-<section class="rpg-arena" aria-label="RPG 전투 화면"><div class="arena-top"><span class="arena-location">FOREST · BATTLE ZONE</span><span class="arena-currency">🥚 ${S.pets?.eggs||0}</span></div><div class="arena-scene"><div class="arena-sun"></div><div class="arena-hero-wrap"><div class="arena-name">${esc(S.name)}</div><div class="arena-hero-sprite" role="img" aria-label="전투 캐릭터"></div>${compOwned?`<div class="arena-pet-wrap">${spr('pet_'+compId+'_'+compStage,'arena-pet')}</div>`:''}<div class="arena-shadow"></div></div><div class="arena-enemies">${enemyHtml||'<div class="arena-clear">✨ 모든 몬스터 처치 완료!</div>'}</div><div class="arena-ground"></div><div class="arena-particles">✦　·　✧　·　✦</div></div><div class="arena-bottom"><span>⚔ 모험가 Lv.${tot()}</span><span>미처치 몬스터 ${pending.length}</span><span>EXP ${STATS.reduce((a,x)=>a+(S.xp[x.k]||0),0)}</span></div></section>
+<section class="rpg-arena" aria-label="RPG 전투 화면"><div class="arena-top"><span class="arena-location">FOREST · BATTLE ZONE</span><span class="arena-currency">🥚 ${S.pets?.eggs||0}</span></div><div class="arena-scene"><div class="arena-sun"></div><div class="arena-hero-wrap"><div class="arena-name">${esc(S.name)}</div><img class="arena-hero-sprite" src="assets/battle_hero_idle_0.png" alt="전투 캐릭터" draggable="false">${compOwned?`<div class="arena-pet-wrap">${spr('pet_'+compId+'_'+compStage,'arena-pet')}</div>`:''}<div class="arena-shadow"></div></div><div class="arena-enemies">${enemyHtml||'<div class="arena-clear">✨ 모든 몬스터 처치 완료!</div>'}</div><div class="arena-ground"></div><div class="arena-particles">✦　·　✧　·　✦</div></div><div class="arena-bottom"><span>⚔ 모험가 Lv.${tot()}</span><span>미처치 몬스터 ${pending.length}</span><span>EXP ${STATS.reduce((a,x)=>a+(S.xp[x.k]||0),0)}</span></div></section>
 <div class="quest-list-head"><b>남은 퀘스트</b><small>미완료 몬스터가 먼저 표시됩니다 · 목록만 스크롤</small></div>
 <div class="quest-scroll" aria-label="퀘스트 목록">${sorted.length?sorted.map(q=>{const d=isDone(q),xp=BASE[q.cycle]*q.diff,deadline=q.deadline?new Date(q.deadline):null,late=deadline&&deadline.getTime()<=now;return `<div class="quest-row${d?' cleared':''}${late&&!d?' deadline-late':''}" data-quest-row="${q.id}"><div class="quest-thumb">${spr('mon_'+q.cycle,'row-mon')}</div><div class="quest-info"><b>${esc(q.title)}</b><small>${CYC[q.cycle]} · ${sm(q.stat).n} · +${xp} EXP ${q.repeat?'· 반복':''}</small>${deadline&&!d?`<small class="deadline-text">⏰ ${late?'시간 초과':deadline.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small>`:''}</div>${d?'<span class="tag">처치 완료</span>':`<button class="b sm" data-act="fight" data-id="${q.id}">⚔ 처치</button>`}${editMode?`<button class="x" data-act="rep" data-id="${q.id}">${q.repeat?'🔁':'➡️'}</button><button class="x" data-act="del" data-id="${q.id}">✕</button>`:''}</div>`}).join(''):'<p class="empty">＋ 를 눌러 첫 몬스터를 불러내세요</p>'}</div><p class="quest-penalty-note">데드라인이 지나면 몬스터가 공격해 해당 능력치 EXP가 감소합니다. (현재 패널티: 5 EXP)</p>`}
 
@@ -170,14 +170,36 @@ return head()+`<div class="card"><h2>보상 상자</h2><p class="mute">진단 �
 return `<div class="q${c?' done':''}">${spr('chest')}<div class="t">${esc(r.text)}<div class="tag">${nm(r.stat)} Lv +${r.gain} (현재 +${Math.max(0,g)})</div></div>${c?'<span class="tag">수령함</span>':`<button class="b sm${ok?'':' g'}" data-act="claim" data-id="${r.id}" ${ok?'':'disabled'}>${ok?'열기':'잠김'}</button>`}<button class="x" data-act="rdel" data-id="${r.id}" aria-label="삭제">✕</button></div>`}).join('')}</div>
 <div class="card"><h2>보상 추가</h2><div class="form"><input id="rt" type="text" maxlength="40" placeholder="예: 갖고 싶던 운동화" aria-label="보상 이름"><select id="rs" aria-label="조건 능력치">${opt}</select><label>+<input id="rg" type="number" min="1" max="99" value="3" style="width:60px" aria-label="레벨 수">Lv</label><button class="b" data-act="radd">추가</button></div></div>`}
 
-/* ===== 전투 캐릭터 프레임 재생: 시트 슬라이드 대신 개별 PNG를 교체 ===== */
+/* ===== 전투 캐릭터 애니메이션: 개별 PNG 파일을 직접 교체 ===== */
 let battleHeroTimer = null;
 let battleHeroElement = null;
+const battleHeroFrameCounts = { idle: 4, run: 4, attack: 4, magic: 4, hit: 4 };
+const battleHeroFrameCache = {};
+function preloadBattleHeroFrames() {
+  Object.entries(battleHeroFrameCounts).forEach(([mode, count]) => {
+    for (let i = 0; i < count; i++) {
+      const src = `assets/battle_hero_${mode}_${i}.png`;
+      if (battleHeroFrameCache[src]) continue;
+      const image = new Image();
+      image.src = src;
+      battleHeroFrameCache[src] = image;
+    }
+  });
+}
 function setBattleHeroFrame(mode, frame) {
   const el = document.querySelector('.arena-hero-sprite');
   if (!el) return null;
+  const src = `assets/battle_hero_${mode}_${frame}.png`;
+  const cached = battleHeroFrameCache[src];
+  if (cached && !cached.complete) return el;
+  el.onerror = () => {
+    el.onerror = null;
+    el.src = 'assets/battle_hero_idle_0.png';
+  };
+  el.src = src;
+  el.dataset.mode = mode;
+  el.dataset.frame = String(frame);
   battleHeroElement = el;
-  el.style.backgroundImage = `url("assets/battle_hero_${mode}_${frame}.png")`;
   return el;
 }
 function playBattleHero(mode = 'idle') {
@@ -185,10 +207,10 @@ function playBattleHero(mode = 'idle') {
   if (!el) return;
   if (battleHeroTimer) clearInterval(battleHeroTimer);
   battleHeroElement = el;
-  const frames = [0, 1, 2, 3];
+  const count = battleHeroFrameCounts[mode] || 4;
   let index = 0;
-  setBattleHeroFrame(mode, frames[index]);
-  const delay = mode === 'idle' ? 650 : 125;
+  setBattleHeroFrame(mode, index);
+  const delay = mode === 'idle' ? 520 : 145;
   battleHeroTimer = setInterval(() => {
     if (!battleHeroElement || !battleHeroElement.isConnected) {
       clearInterval(battleHeroTimer);
@@ -196,18 +218,20 @@ function playBattleHero(mode = 'idle') {
       return;
     }
     index++;
-    if (index >= frames.length) {
-      if (mode === 'idle') index = 0;
-      else {
+    if (index >= count) {
+      if (mode === 'idle') {
+        index = 0;
+      } else {
         clearInterval(battleHeroTimer);
         battleHeroTimer = null;
         playBattleHero('idle');
         return;
       }
     }
-    setBattleHeroFrame(mode, frames[index]);
+    setBattleHeroFrame(mode, index);
   }, delay);
 }
+preloadBattleHeroFrames();
 
 function render(){
 stopField();
